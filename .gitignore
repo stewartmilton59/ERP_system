@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+*.sqlite3
+db.sqlite3
+my_erp_project/logs/
+my_erp_project/media/
+my_erp_project/staticfiles/
+*.egg-info/
+dist/
+build/
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,126 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}New Invoice - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-plus-circle"></i> Make Sales</h4>
+</div>
+<div class="erp-card">
+    <div class="erp-card-header"><h6>Invoice Form</h6></div>
+    <div class="erp-card-body">
+        <form method="post" id="invoiceForm">
+            {% csrf_token %}
+            <div class="row mb-3">
+                <div class="col-md-3 erp-form-group">
+                    <label class="erp-form-label">Customer (optional for cash)</label>
+                    <select name="customer_id" class="erp-form-select">
+                        <option value="">Walk-in Customer</option>
+                        {% for c in customers %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 erp-form-group">
+                    <label class="erp-form-label">Warehouse</label>
+                    <select name="warehouse_id" class="erp-form-select" required>
+                        {% for w in warehouses %}<option value="{{ w.pk }}">{{ w }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 erp-form-group">
+                    <label class="erp-form-label">Payment Type</label>
+                    <select name="payment_type" class="erp-form-select" id="paymentType">
+                        <option value="CASH">Cash</option>
+                        <option value="CREDIT">Credit</option>
+                        <option value="CARD">Card</option>
+                        <option value="MOBILE">Mobile</option>
+                    </select>
+                </div>
+                <div class="col-md-2 erp-form-group">
+                    <label class="erp-form-label">Discount</label>
+                    <input type="number" name="discount_amount" class="erp-form-control" step="0.01" value="0">
+                </div>
+            </div>
+
+            <h6>Invoice Items</h6>
+            <div id="itemsContainer">
+                <div class="row mb-2 item-row">
+                    <div class="col-md-4">
+                        <select name="product_id" class="erp-form-select item-product" required>
+                            <option value="">Select Product</option>
+                            {% for p in products %}<option value="{{ p.pk }}" data-price="{{ p.unit_price }}" data-tax="{{ p.tax_rate }}">{{ p.sku }} - {{ p.name }} (TSh{{ p.unit_price }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2"><input type="number" name="quantity" class="erp-form-control item-qty" step="0.01" min="0.01" value="1" required></div>
+                    <div class="col-md-2"><input type="number" name="unit_price" class="erp-form-control item-price" step="0.01" required></div>
+                    <div class="col-md-2"><input type="number" name="discount" class="erp-form-control item-discount" step="0.01" value="0"></div>
+                    <div class="col-md-1"><input type="text" class="erp-form-control item-total" readonly></div>
+                    <div class="col-md-1"><button type="button" class="erp-btn erp-btn-danger erp-btn-sm remove-item"><i class="bi bi-trash"></i></button></div>
+                </div>
+            </div>
+            <button type="button" class="erp-btn erp-btn-outline erp-btn-sm mb-3" id="addItem"><i class="bi bi-plus"></i> Add Item</button>
+
+            <div class="mb-3 erp-form-group">
+                <label class="erp-form-label">Notes</label>
+                <textarea name="notes" class="erp-form-control" rows="2"></textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <button type="submit" class="erp-btn erp-btn-primary erp-btn-lg">Post Invoice</button>
+                    <a href="{% url 'sales:invoice_list' %}" class="erp-btn erp-btn-outline erp-btn-lg">Cancel</a>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h5>Grand Total: TSh<span id="grandTotal">0.00</span></h5>
+                </div>
+            </div>
+
+            <input type="hidden" name="items" id="itemsJson">
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('addItem').addEventListener('click', function() {
+    var container = document.getElementById('itemsContainer');
+    var firstRow = container.querySelector('.item-row');
+    var newRow = firstRow.cloneNode(true);
+    newRow.querySelectorAll('input, select').forEach(el => el.value = el.tagName === 'SELECT' ? '' : (el.name === 'quantity' ? '1' : '0'));
+    container.appendChild(newRow);
+});
+
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('remove-item') || e.target.closest('.remove-item')) {
+        var row = e.target.closest('.item-row');
+        if (document.querySelectorAll('.item-row').length > 1) row.remove();
+    }
+});
+
+document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('item-product')) {
+        var opt = e.target.options[e.target.selectedIndex];
+        var row = e.target.closest('.item-row');
+        if (opt.dataset.price) {
+            row.querySelector('.item-price').value = parseFloat(opt.dataset.price).toFixed(2);
+        }
+    }
+});
+
+document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+    var items = [];
+    document.querySelectorAll('.item-row').forEach(function(row) {
+        var product = row.querySelector('.item-product');
+        var qty = row.querySelector('.item-qty').value;
+        var price = row.querySelector('.item-price').value;
+        var disc = row.querySelector('.item-discount').value;
+        if (product.value) {
+            items.push({
+                product_id: parseInt(product.value),
+                quantity: parseFloat(qty),
+                unit_price: parseFloat(price),
+                discount: parseFloat(disc) || 0
+            });
+        }
+    });
+    document.getElementById('itemsJson').value = JSON.stringify(items);
+});
+</script>
+{% endblock %}

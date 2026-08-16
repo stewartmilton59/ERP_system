@@ -1,0 +1,94 @@
+{% extends "base/base.html" %}
+{% block title %}{% if object %}Edit Customer{% else %}Register Customer{% endif %} - ERP{% endblock %}
+{% block topbar_title %}{% if object %}Edit Customer{% else %}Register Customer{% endif %}{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-person-plus"></i> {% if object %}Edit: {{ object }}{% else %}Register New Customer{% endif %}</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'sales:customer_list' %}" class="erp-btn erp-btn-outline"><i class="bi bi-arrow-left"></i> Back to List</a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6><i class="bi bi-person" style="color:var(--erp-primary);"></i> Customer Information</h6>
+            </div>
+            <div class="erp-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="erp-alert erp-alert-danger">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Please correct the errors below.
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="erp-form-group">
+                                <label class="erp-form-label">First Name <span style="color:var(--erp-danger);">*</span></label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                <small style="color:var(--erp-danger);">{{ form.first_name.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="erp-form-group">
+                                <label class="erp-form-label">Last Name <span style="color:var(--erp-danger);">*</span></label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                <small style="color:var(--erp-danger);">{{ form.last_name.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="erp-form-group">
+                                <label class="erp-form-label">Email Address</label>
+                                <div style="position:relative;">
+                                    {{ form.email }}
+                                </div>
+                                {% if form.email.errors %}
+                                <small style="color:var(--erp-danger);">{{ form.email.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="erp-form-group">
+                                <label class="erp-form-label">Phone Number</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}
+                                <small style="color:var(--erp-danger);">{{ form.phone.errors.0 }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Address</label>
+                        {{ form.address }}
+                        {% if form.address.errors %}
+                        <small style="color:var(--erp-danger);">{{ form.address.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <hr class="erp-divider">
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="erp-btn erp-btn-primary erp-btn-lg">
+                            <i class="bi bi-check-circle"></i> {% if object %}Update Customer{% else %}Register Customer{% endif %}
+                        </button>
+                        <a href="{% url 'sales:customer_list' %}" class="erp-btn erp-btn-outline erp-btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

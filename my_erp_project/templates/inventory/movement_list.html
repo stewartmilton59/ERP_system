@@ -1,0 +1,30 @@
+{% extends "base/base.html" %}
+{% block title %}Stock Movements - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-arrow-left-right"></i> Stock Movements</h4>
+</div>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <div class="table-responsive">
+            <table class="erp-table">
+                <thead>
+                    <tr><th>Date</th><th>Product</th><th>Warehouse</th><th>Type</th><th>Quantity</th><th>Reference</th></tr>
+                </thead>
+                <tbody>
+                    {% for m in movements %}
+                    <tr>
+                        <td>{{ m.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>{{ m.product }}</td><td>{{ m.warehouse }}</td>
+                        <td><span class="erp-badge {% if m.movement_type == 'RECEIPT' %}erp-badge-success{% elif m.movement_type == 'SALE' %}erp-badge-info{% elif m.movement_type == 'ADJUSTMENT' %}erp-badge-warning{% else %}erp-badge-info{% endif %}">{{ m.movement_type }}</span></td>
+                        <td>{{ m.quantity }}</td><td>{{ m.reference|truncatechars:50 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No movements.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}P&L Report - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-file-earmark-bar-graph"></i> Profit & Loss Report</h4>
+</div>
+<form method="get" class="erp-form-group">
+    <div class="erp-form-group"><label class="erp-form-label">From</label><input type="date" name="date_from" class="erp-form-control" value="{{ date_from }}"></div>
+    <div class="erp-form-group"><label class="erp-form-label">To</label><input type="date" name="date_to" class="erp-form-control" value="{{ date_to }}"></div>
+    <button type="submit" class="erp-btn erp-btn-primary">Generate</button>
+</form>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="erp-card">
+            <div class="erp-card-header"><h6>Income Statement</h6></div>
+            <div class="erp-card-body">
+                <table class="erp-table">
+                    <tbody>
+                        <tr><th>Revenue</th><td class="text-end">TSh{{ pnl.revenue.total|intcomma }}</td></tr>
+                        <tr><td>&nbsp;&nbsp;Tax Collected</td><td class="text-end">TSh{{ pnl.revenue.tax|intcomma }}</td></tr>
+                        <tr><td>&nbsp;&nbsp;Discounts Given</td><td class="text-end">-TSh{{ pnl.revenue.discounts|intcomma }}</td></tr>
+                        <tr><th>Cost of Goods Sold</th><td class="text-end">TSh{{ pnl.cogs|intcomma }}</td></tr>
+                        <tr><th>Gross Profit</th><td class="text-end fw-bold">TSh{{ pnl.gross_profit|intcomma }}</td></tr>
+                        <tr><th>Gross Margin</th><td class="text-end">{{ pnl.gross_margin|floatformat:1 }}%</td></tr>
+                        <tr><th>Invoices</th><td class="text-end">{{ pnl.invoice_count }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

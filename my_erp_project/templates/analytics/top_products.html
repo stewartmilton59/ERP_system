@@ -1,0 +1,42 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Top Products - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-trophy"></i> Top Selling Products</h4>
+</div>
+<form method="get" class="erp-form-group">
+    <div class="erp-form-group">
+        <select name="period" class="erp-form-select">
+            <option value="month" {% if request.GET.period == 'month' %}selected{% endif %}>This Month</option>
+            <option value="quarter" {% if request.GET.period == 'quarter' %}selected{% endif %}>This Quarter</option>
+            <option value="year" {% if request.GET.period == 'year' %}selected{% endif %}>This Year</option>
+        </select>
+    </div>
+    <button type="submit" class="erp-btn erp-btn-outline">Filter</button>
+</form>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>#</th><th>Product</th><th>SKU</th><th>Qty Sold</th><th>Revenue</th><th>COGS</th><th>Margin</th></tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ p.product__name }}</td>
+                    <td><code>{{ p.product__sku }}</code></td>
+                    <td>{{ p.total_qty }}</td>
+                    <td>TSh{{ p.total_revenue|intcomma }}</td>
+                    <td>TSh{{ p.total_cogs|intcomma }}</td>
+                    <td>{% widthratio p.total_revenue p.total_cogs 100 %}%</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No data available.</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

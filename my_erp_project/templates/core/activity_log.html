@@ -1,0 +1,27 @@
+{% extends "base/base.html" %}
+{% block title %}Activity Log - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-clock-history"></i> Activity Log</h4>
+</div>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Date</th><th>Action</th><th>Model</th><th>User</th><th>Details</th></tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                    <td><span class="erp-badge erp-badge-info">{{ log.action }}</span></td>
+                    <td>{{ log.model_name }}</td>
+                    <td>{{ log.actor|default:"System" }}</td>
+                    <td>{{ log.object_repr|truncatechars:80 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

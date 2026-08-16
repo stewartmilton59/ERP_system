@@ -1,0 +1,40 @@
+{% extends "base/base.html" %}
+{% block title %}Adjust Stock - ERP{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="erp-card">
+            <div class="erp-card-header"><h6><i class="bi bi-pencil"></i> Adjust Stock</h6></div>
+            <div class="erp-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Product</label>
+                        <select name="product_id" class="erp-form-select" required>
+                            <option value="">Select Product</option>
+                            {% for p in products %}<option value="{{ p.pk }}">{{ p.sku }} - {{ p.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Warehouse</label>
+                        <select name="warehouse_id" class="erp-form-select" required>
+                            <option value="">Select Warehouse</option>
+                            {% for w in warehouses %}<option value="{{ w.pk }}">{{ w.code }} - {{ w.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">New Quantity</label>
+                        <input type="number" name="new_quantity" class="erp-form-control" step="0.01" min="0" required>
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Reason (required for audit)</label>
+                        <textarea name="reason" class="erp-form-control" rows="2" required></textarea>
+                    </div>
+                    <button type="submit" class="erp-btn erp-btn-danger">Adjust Stock</button>
+                    <a href="{% url 'inventory:stock_list' %}" class="erp-btn erp-btn-outline">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

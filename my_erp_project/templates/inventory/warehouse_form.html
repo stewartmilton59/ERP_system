@@ -1,0 +1,55 @@
+{% extends "base/base.html" %}
+{% block title %}Add Warehouse - ERP{% endblock %}
+{% block topbar_title %}Add Warehouse{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-building"></i> {% if object %}Edit: {{ object }}{% else %}Add Warehouse{% endif %}</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'inventory:warehouse_list' %}" class="erp-btn erp-btn-outline"><i class="bi bi-arrow-left"></i> Back to List</a>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6><i class="bi bi-building" style="color:var(--erp-primary);"></i> Warehouse Information</h6>
+            </div>
+            <div class="erp-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="erp-alert erp-alert-danger">
+                        <i class="bi bi-exclamation-circle"></i>
+                        Please correct the errors below.
+                    </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">{{ field.label }}{% if field.field.required %} <span style="color:var(--erp-danger);">*</span>{% endif %}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <small style="color:var(--erp-danger);">{{ field.errors.0 }}</small>
+                        {% endif %}
+                        {% if field.help_text %}
+                        <small style="color:var(--erp-text-muted);">{{ field.help_text }}</small>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <hr class="erp-divider">
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="erp-btn erp-btn-primary erp-btn-lg">
+                            <i class="bi bi-check-circle"></i> {% if object %}Update Warehouse{% else %}Create Warehouse{% endif %}
+                        </button>
+                        <a href="{% url 'inventory:warehouse_list' %}" class="erp-btn erp-btn-outline erp-btn-lg">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

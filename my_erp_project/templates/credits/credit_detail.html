@@ -1,0 +1,75 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Credit Account - ERP{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6>{{ account.customer }}</h6>
+                {% if account.is_locked %}<span class="erp-badge erp-badge-danger">LOCKED</span>{% endif %}
+            </div>
+            <div class="erp-card-body">
+                <table class="erp-table">
+                    <tbody>
+                        <tr><th>Credit Limit</th><td>TSh{{ account.credit_limit|intcomma }}</td></tr>
+                        <tr><th>Outstanding Balance</th><td class="text-danger fw-bold">TSh{{ account.outstanding_balance|intcomma }}</td></tr>
+                        <tr><th>Available Credit</th><td>TSh{{ account.available_credit|intcomma }}</td></tr>
+                        <tr><th>Payment Terms</th><td>{{ account.payment_terms_days }} days</td></tr>
+                        <tr><th>Status</th><td>{% if account.is_active %}<span class="erp-badge erp-badge-success">Active</span>{% endif %}</td></tr>
+                    </tbody>
+                </table>
+                {% if not account.is_locked and account.outstanding_balance > 0 %}
+                <div class="erp-card mt-3">
+                    <div class="erp-card-header"><h6>Record Settlement</h6></div>
+                    <div class="erp-card-body">
+                        <form method="post" action="{% url 'credits:settle' pk=account.pk %}">
+                            {% csrf_token %}
+                            <div class="erp-form-group"><input type="number" name="amount" class="erp-form-control" step="0.01" min="0.01" max="{{ account.outstanding_balance }}" placeholder="Amount"></div>
+                            <div class="erp-form-group"><input type="text" name="reference" class="erp-form-control" placeholder="Reference"></div>
+                            <button type="submit" class="erp-btn erp-btn-success">Record Settlement</button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+                {% if not account.is_locked %}
+                <form method="post" action="{% url 'credits:lock' pk=account.pk %}" class="mt-2">
+                    {% csrf_token %}
+                    <div class="erp-form-group"><input type="text" name="reason" class="erp-form-control" placeholder="Lock reason"></div>
+                    <button type="submit" class="erp-btn erp-btn-danger erp-btn-sm">Lock Account</button>
+                </form>
+                {% else %}
+                <form method="post" action="{% url 'credits:unlock' pk=account.pk %}" class="mt-2">
+                    {% csrf_token %}
+                    <button type="submit" class="erp-btn erp-btn-success erp-btn-sm">Unlock Account</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="erp-card">
+            <div class="erp-card-header"><h6>Transaction History</h6></div>
+            <div class="erp-card-body" style="max-height:500px;overflow-y:auto;">
+                {% for txn in transactions %}
+                <div class="d-flex justify-content-between border-bottom py-2">
+                    <div>
+                        <span class="erp-badge erp-badge-{% if txn.transaction_type == 'DEBIT' %}danger{% elif txn.transaction_type == 'CREDIT' %}success{% else %}warning{% endif %}">
+                            {{ txn.get_transaction_type_display }}
+                        </span>
+                        <span>TSh{{ txn.amount|intcomma }}</span>
+                        {% if txn.reference %}<br><small class="text-muted">{{ txn.reference }}</small>{% endif %}
+                    </div>
+                    <div class="text-end">
+                        <small>{{ txn.created_at|date:"Y-m-d H:i" }}</small><br>
+                        <small class="text-muted">Balance: TSh{{ txn.balance_after|intcomma }}</small>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="erp-empty"><i class="bi bi-inbox"></i><p>No transactions.</p></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

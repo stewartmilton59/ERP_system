@@ -1,0 +1,32 @@
+{% extends "base/base.html" %}
+{% block title %}Warehouses - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-building"></i> Warehouses</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'inventory:warehouse_create' %}" class="erp-btn erp-btn-primary"><i class="bi bi-plus"></i> Add Warehouse</a>
+    </div>
+</div>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <div class="table-responsive">
+            <table class="erp-table">
+                <thead>
+                    <tr><th>Code</th><th>Name</th><th>Address</th><th>Manager</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for w in warehouses %}
+                    <tr>
+                        <td><code>{{ w.code }}</code></td><td>{{ w.name }}</td><td>{{ w.address|truncatechars:50 }}</td>
+                        <td>{{ w.manager|default:"-" }}</td>
+                        <td>{% if w.is_active %}<span class="erp-badge erp-badge-success">Active</span>{% else %}<span class="erp-badge erp-badge-warning">Inactive</span>{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No warehouses.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

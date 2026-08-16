@@ -1,0 +1,29 @@
+{% extends "base/base.html" %}
+{% block title %}{% if object %}Edit Account{% else %}Add Account{% endif %} - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-journal-bookmark"></i> {% if object %}Edit: {{ object }}{% else %}Add Account{% endif %}</h4>
+</div>
+<div class="erp-row-center">
+    <div class="erp-card">
+        <div class="erp-card-header">
+            <h6>{% if object %}Edit Account{% else %}New Account{% endif %}</h6>
+        </div>
+        <div class="erp-card-body">
+            <form method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                <div class="erp-form-group">
+                    <label class="erp-form-label">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+                {% endfor %}
+                <div class="erp-toolbar">
+                    <button type="submit" class="erp-btn erp-btn-primary">Save</button>
+                    <a href="{% url 'accounting:account_list' %}" class="erp-btn erp-btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

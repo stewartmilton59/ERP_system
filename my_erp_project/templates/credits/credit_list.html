@@ -1,0 +1,45 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Credit Accounts - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-credit-card"></i> Credit Accounts</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'credits:aging_report' %}" class="erp-btn erp-btn-outline"><i class="bi bi-clock-history"></i> Aging Report</a>
+        <a href="{% url 'credits:account_create' %}" class="erp-btn erp-btn-primary"><i class="bi bi-plus"></i> Open Account</a>
+    </div>
+</div>
+<form method="get" class="erp-form-group">
+    <div class="erp-search"><i class="bi bi-search"></i><input type="text" name="search" class="erp-form-control" placeholder="Search customer..." value="{{ request.GET.search }}"></div>
+    <label class="erp-form-label"><input type="checkbox" name="show_all" class="erp-form-control" {% if request.GET.show_all %}checked{% endif %}> Show all (incl. zero balance)</label>
+    <button type="submit" class="erp-btn erp-btn-outline">Search</button>
+</form>
+<div class="erp-card">
+    <div class="erp-card-header"><h6>Credit Accounts</h6></div>
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Customer</th><th>Credit Limit</th><th>Outstanding</th><th>Available</th><th>Utilization</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for a in accounts %}
+                <tr>
+                    <td>{{ a.customer }}</td><td>TSh{{ a.credit_limit|intcomma }}</td>
+                    <td class="{% if a.outstanding_balance > 0 %}text-danger{% endif %}">TSh{{ a.outstanding_balance|intcomma }}</td>
+                    <td>TSh{{ a.available_credit|intcomma }}</td>
+                    <td>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-{% if a.credit_utilization_pct > 90 %}danger{% elif a.credit_utilization_pct > 70 %}warning{% else %}success{% endif %}" style="width: {{ a.credit_utilization_pct }}%">{{ a.credit_utilization_pct|floatformat:0 }}%</div>
+                        </div>
+                    </td>
+                    <td>{% if a.is_locked %}<span class="erp-badge erp-badge-danger">Locked</span>{% else %}<span class="erp-badge erp-badge-success">Active</span>{% endif %}</td>
+                    <td><a href="{% url 'credits:account_detail' pk=a.pk %}" class="erp-btn erp-btn-outline erp-btn-sm">View</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No credit accounts.</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

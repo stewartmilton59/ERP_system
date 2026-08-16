@@ -1,0 +1,120 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}New Journal Entry - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-journal-plus"></i> New Journal Entry</h4>
+</div>
+<div class="erp-row-center">
+    <div class="erp-card">
+        <div class="erp-card-header">
+            <h6>Journal Entry</h6>
+        </div>
+        <div class="erp-card-body">
+            <form method="post" id="journalForm">
+                {% csrf_token %}
+                <div class="erp-form-row mb-3">
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Description</label>
+                        <input type="text" name="description" class="erp-form-control" required>
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Reference</label>
+                        <input type="text" name="reference" class="erp-form-control">
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Business Reason</label>
+                        <input type="text" name="business_reason" class="erp-form-control">
+                    </div>
+                </div>
+                <h6>Journal Lines</h6>
+                <div id="journalLines">
+                    <div class="erp-form-row mb-2 line-row">
+                        <div class="erp-form-group">
+                            <select class="erp-form-select line-account" required>
+                                <option value="">Select Account</option>
+                                {% for a in accounts %}
+                                <option value="{{ a.pk }}">{{ a.code }} - {{ a.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="erp-form-group">
+                            <input type="number" class="erp-form-control line-debit" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="erp-form-group">
+                            <input type="number" class="erp-form-control line-credit" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="erp-form-group">
+                            <input type="text" class="erp-form-control line-desc" placeholder="Line description">
+                        </div>
+                        <div class="erp-form-group">
+                            <button type="button" class="erp-btn erp-btn-danger erp-btn-sm remove-line"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="erp-btn erp-btn-outline erp-btn-sm mb-3" id="addLine"><i class="bi bi-plus"></i> Add Line</button>
+                <div class="erp-form-row">
+                    <div class="erp-form-group">
+                        <div class="alert" id="balanceAlert">Debits: TSh 0.00 | Credits: TSh 0.00 | <strong>Difference: TSh 0.00</strong></div>
+                    </div>
+                    <div class="erp-form-group" style="text-align:right">
+                        <button type="submit" class="erp-btn erp-btn-primary erp-btn-lg">Post Entry</button>
+                        <a href="{% url 'accounting:journal_list' %}" class="erp-btn erp-btn-outline erp-btn-lg">Cancel</a>
+                    </div>
+                </div>
+                <input type="hidden" name="items" id="journalItemsJson">
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function updateBalance() {
+    var totalDr = 0, totalCr = 0;
+    document.querySelectorAll('.line-row').forEach(function(row) {
+        totalDr += parseFloat(row.querySelector('.line-debit').value) || 0;
+        totalCr += parseFloat(row.querySelector('.line-credit').value) || 0;
+    });
+    var diff = Math.abs(totalDr - totalCr);
+    var el = document.getElementById('balanceAlert');
+    el.innerHTML = 'Debits: TSh ' + totalDr.toFixed(2) + ' | Credits: TSh ' + totalCr.toFixed(2) + ' | <strong>Difference: TSh ' + diff.toFixed(2) + '</strong>';
+    el.className = diff < 0.01 ? 'alert alert-success' : 'alert alert-danger';
+}
+
+document.addEventListener('input', function(e) {
+    if (e.target.classList.contains('line-debit') || e.target.classList.contains('line-credit')) updateBalance();
+});
+
+document.getElementById('addLine').addEventListener('click', function() {
+    var container = document.getElementById('journalLines');
+    var first = container.querySelector('.line-row');
+    var clone = first.cloneNode(true);
+    clone.querySelectorAll('input, select').forEach(function(el) { el.value = ''; });
+    container.appendChild(clone);
+});
+
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('remove-line') || e.target.closest('.remove-line')) {
+        var row = e.target.closest('.line-row');
+        if (document.querySelectorAll('.line-row').length > 1) { row.remove(); updateBalance(); }
+    }
+});
+
+document.getElementById('journalForm').addEventListener('submit', function(e) {
+    var items = [];
+    document.querySelectorAll('.line-row').forEach(function(row) {
+        var acc = row.querySelector('.line-account').value;
+        if (acc) {
+            items.push({
+                account_id: parseInt(acc),
+                debit: parseFloat(row.querySelector('.line-debit').value) || 0,
+                credit: parseFloat(row.querySelector('.line-credit').value) || 0,
+                description: row.querySelector('.line-desc').value
+            });
+        }
+    });
+    document.getElementById('journalItemsJson').value = JSON.stringify(items);
+});
+</script>
+{% endblock %}

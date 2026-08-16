@@ -1,0 +1,32 @@
+{% extends "base/base.html" %}
+{% block title %}Login - ERP System{% endblock %}
+{% block auth_content %}
+<div class="erp-login-wrapper">
+    <div class="erp-login-card">
+        <div class="login-logo">
+            <div class="logo-icon"><i class="bi bi-building"></i></div>
+            <h4>ERP System</h4>
+            <p>Sign in to your account</p>
+        </div>
+        {% if messages %}
+        {% for message in messages %}
+        <div class="erp-alert erp-alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="erp-form-group">
+                <label class="erp-form-label">Username</label>
+                <input type="text" name="username" class="erp-form-control" placeholder="Enter your username" required autofocus>
+            </div>
+            <div class="erp-form-group">
+                <label class="erp-form-label">Password</label>
+                <input type="password" name="password" class="erp-form-control" placeholder="Enter your password" required>
+            </div>
+            <button type="submit" class="erp-btn erp-btn-primary erp-btn-lg" style="width:100%;justify-content:center;">
+                <i class="bi bi-box-arrow-in-right"></i> Sign In
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

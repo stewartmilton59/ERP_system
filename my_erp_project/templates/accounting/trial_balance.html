@@ -1,0 +1,43 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Trial Balance - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-balance-scale"></i> Trial Balance</h4>
+</div>
+<form method="get" class="erp-form-row mb-3">
+    <div class="erp-form-group">
+        <label class="erp-form-label">As of Date</label>
+        <input type="date" name="date" class="erp-form-control" value="{{ as_of_date }}">
+    </div>
+    <div class="erp-form-group">
+        <button type="submit" class="erp-btn erp-btn-primary">Calculate</button>
+    </div>
+</form>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Account</th><th>Type</th><th>Balance</th></tr>
+            </thead>
+            <tbody>
+                {% for item in trial_balance %}
+                <tr>
+                    <td>{{ item.account }}</td>
+                    <td>
+                        <span class="erp-badge erp-badge-info">{{ item.account.get_account_type_display }}</span>
+                    </td>
+                    <td class="{% if item.balance > 0 %}text-primary{% else %}text-danger{% endif %}">TSh{{ item.balance|intcomma }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="{% if is_balanced %}erp-tr-success{% else %}erp-tr-danger{% endif %}">
+                    <th colspan="2">Total</th>
+                    <th>Dr: TSh{{ total_debit|intcomma }} | Cr: TSh{{ total_credit|intcomma }} | {% if is_balanced %}BALANCED{% else %}UNBALANCED{% endif %}</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

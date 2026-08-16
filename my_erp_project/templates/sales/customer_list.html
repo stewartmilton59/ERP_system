@@ -1,0 +1,39 @@
+{% extends "base/base.html" %}
+{% block title %}Customers - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-people"></i> Customers</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'sales:customer_create' %}" class="erp-btn erp-btn-primary"><i class="bi bi-plus"></i> Add Customer</a>
+    </div>
+</div>
+<form method="get" class="mb-3">
+    <div class="erp-search">
+        <i class="bi bi-search"></i>
+        <input type="text" name="search" class="erp-form-control" placeholder="Search..." value="{{ request.GET.search }}">
+        <button type="submit" class="erp-btn erp-btn-outline">Search</button>
+    </div>
+</form>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td><a href="{% url 'sales:customer_detail' pk=c.pk %}" style="color:var(--erp-primary);text-decoration:none;font-weight:500;">{{ c.full_name }}</a></td>
+                    <td>{{ c.email|default:"-" }}</td>
+                    <td>{{ c.phone|default:"-" }}</td>
+                    <td>{% if c.is_active %}<span class="erp-badge erp-badge-success">Active</span>{% endif %}</td>
+                    <td><a href="{% url 'sales:customer_edit' pk=c.pk %}" class="erp-btn erp-btn-outline erp-btn-sm">Edit</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="erp-empty"><i class="bi bi-inbox"></i><p>No customers.</p></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

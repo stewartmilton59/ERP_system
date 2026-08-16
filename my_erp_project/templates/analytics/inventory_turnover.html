@@ -1,0 +1,36 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Inventory Turnover - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-arrow-repeat"></i> Inventory Turnover Analysis</h4>
+</div>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Product</th><th>SKU</th><th>Avg Stock</th><th>Units Sold</th><th>COGS</th><th>Turnover Ratio</th><th>Days in Stock</th></tr>
+            </thead>
+            <tbody>
+                {% for item in turnover_data %}
+                <tr>
+                    <td>{{ item.product__name }}</td>
+                    <td><code>{{ item.product__sku }}</code></td>
+                    <td>{{ item.avg_stock|floatformat:1 }}</td>
+                    <td>{{ item.units_sold }}</td>
+                    <td>TSh{{ item.cogs|intcomma }}</td>
+                    <td>
+                        <span class="erp-badge erp-badge-{% if item.turnover_ratio > 6 %}success{% elif item.turnover_ratio > 2 %}warning{% else %}danger{% endif %}">
+                            {{ item.turnover_ratio|floatformat:1 }}x
+                        </span>
+                    </td>
+                    <td>{{ item.days_in_stock|floatformat:0 }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No turnover data available.</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

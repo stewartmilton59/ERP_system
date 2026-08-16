@@ -1,0 +1,32 @@
+{% extends "base/base.html" %}
+{% block title %}Open Terminal - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-terminal"></i> Open POS Terminal</h4>
+</div>
+<div class="row justify-content-center"><div class="col-md-6">
+    <div class="erp-card">
+        <div class="erp-card-header"><h6>Terminal Setup</h6></div>
+        <div class="erp-card-body">
+            <form method="post">{% csrf_token %}
+                <div class="erp-form-group">
+                    <label class="erp-form-label">Terminal ID</label>
+                    <input type="text" name="terminal_id" class="erp-form-control" required>
+                </div>
+                <div class="erp-form-group">
+                    <label class="erp-form-label">Warehouse</label>
+                    <select name="warehouse_id" class="erp-form-select" required>
+                        {% for w in warehouses %}<option value="{{ w.pk }}">{{ w }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="erp-form-group">
+                    <label class="erp-form-label">Opening Balance</label>
+                    <input type="number" name="opening_balance" class="erp-form-control" step="0.01" value="0">
+                </div>
+                <button type="submit" class="erp-btn erp-btn-primary">Open Session</button>
+                <a href="{% url 'sales:terminal_list' %}" class="erp-btn erp-btn-outline">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div></div>
+{% endblock %}

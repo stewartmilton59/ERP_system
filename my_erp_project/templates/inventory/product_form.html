@@ -1,0 +1,26 @@
+{% extends "base/base.html" %}
+{% block title %}{% if object %}Edit Product{% else %}Add Product{% endif %} - ERP{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="erp-card">
+            <div class="erp-card-header"><h6>{% if object %}Edit: {{ object.name }}{% else %}Add New Product{% endif %}</h6></div>
+            <div class="erp-card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+                        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="erp-btn erp-btn-primary">Save</button>
+                    <a href="{% url 'inventory:product_list' %}" class="erp-btn erp-btn-outline">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Aging Report - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-clock-history"></i> Accounts Receivable Aging Report</h4>
+</div>
+<div class="erp-alert erp-alert-info">Total Receivables: TSh{{ total_receivables|intcomma }}</div>
+<div class="row">
+    {% for period, accounts in aging_data.items %}
+    <div class="col-md">
+        <div class="erp-card mb-3">
+            <div class="erp-card-header"><h6>{{ period|title }}</h6></div>
+            <div class="erp-card-body">
+                {% for a in accounts %}
+                <div class="border-bottom py-1">
+                    {{ a.customer }} - TSh{{ a.outstanding_balance|intcomma }}
+                </div>
+                {% empty %}
+                <div class="erp-empty"><i class="bi bi-inbox"></i><p>None</p></div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

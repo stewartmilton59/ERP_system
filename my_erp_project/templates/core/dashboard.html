@@ -1,0 +1,89 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Dashboard - ERP{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="erp-kpi-row">
+    <div class="erp-stat-card">
+        <div class="stat-icon primary"><i class="bi bi-cash-stack"></i></div>
+        <div class="stat-label">Today's Sales</div>
+        <div class="stat-value">TSh {{ today_sales|intcomma }}</div>
+        <div class="stat-sub">{{ today_invoice_count }} invoices today</div>
+    </div>
+    <div class="erp-stat-card">
+        <div class="stat-icon success"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="stat-label">Monthly Sales</div>
+        <div class="stat-value">TSh {{ month_sales|intcomma }}</div>
+        <div class="stat-sub">Current month</div>
+    </div>
+    <div class="erp-stat-card">
+        <div class="stat-icon warning"><i class="bi bi-exclamation-triangle"></i></div>
+        <div class="stat-label">Low Stock Alerts</div>
+        <div class="stat-value">{{ low_stock_count }}</div>
+        <div class="stat-sub"><a href="{% url 'inventory:low_stock' %}">View all alerts</a></div>
+    </div>
+    <div class="erp-stat-card">
+        <div class="stat-icon info"><i class="bi bi-person-check"></i></div>
+        <div class="stat-label">Receivables</div>
+        <div class="stat-value">TSh {{ total_receivables|intcomma }}</div>
+        <div class="stat-sub"><a href="{% url 'credits:account_list' %}">Manage credits</a></div>
+    </div>
+    <div class="erp-stat-card">
+        <div class="stat-icon danger"><i class="bi bi-journal-x"></i></div>
+        <div class="stat-label">Unposted Journals</div>
+        <div class="stat-value">{{ unposted_journals }}</div>
+    </div>
+    <div class="erp-stat-card">
+        <div class="stat-icon purple"><i class="bi bi-clock-history"></i></div>
+        <div class="stat-label">Overdue Invoices</div>
+        <div class="stat-value">{{ overdue_invoices }}</div>
+    </div>
+</div>
+
+<div class="erp-two-col">
+    <div class="erp-card">
+        <div class="erp-card-header">
+            <h6><i class="bi bi-lightning-charge" style="color:var(--erp-warning);"></i> Quick Actions</h6>
+        </div>
+        <div class="erp-card-body" style="display:grid;gap:10px;">
+            <a href="{% url 'sales:invoice_create' %}" class="erp-quick-action">
+                <i class="bi bi-plus-circle" style="color:var(--erp-primary);"></i> Make Sales
+            </a>
+            <a href="{% url 'inventory:receive_stock' %}" class="erp-quick-action">
+                <i class="bi bi-arrow-down-circle" style="color:var(--erp-success);"></i> Receive Stock
+            </a>
+            <a href="{% url 'accounting:journal_create' %}" class="erp-quick-action">
+                <i class="bi bi-journal-plus" style="color:var(--erp-warning);"></i> New Journal Entry
+            </a>
+            <a href="{% url 'reporting:generate_report' %}" class="erp-quick-action">
+                <i class="bi bi-file-earmark-bar-graph" style="color:var(--erp-info);"></i> Generate Report
+            </a>
+        </div>
+    </div>
+
+    <div class="erp-card">
+        <div class="erp-card-header">
+            <h6><i class="bi bi-activity" style="color:var(--erp-primary);"></i> Recent Activity</h6>
+        </div>
+        <div class="erp-card-body" style="max-height:340px;overflow-y:auto;">
+            {% for log in recent_activity %}
+            <div class="erp-activity-item">
+                <div class="activity-dot"></div>
+                <div>
+                    <div class="activity-text"><strong>{{ log.action }}</strong> &middot; {{ log.model_name }}</div>
+                    <div class="activity-meta">{{ log.object_repr|truncatechars:60 }}</div>
+                    <div class="activity-meta">{{ log.created_at|timesince }} ago</div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="erp-empty">
+                <i class="bi bi-inbox"></i>
+                <p>No recent activity.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

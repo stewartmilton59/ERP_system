@@ -1,0 +1,62 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Journal Entries - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-journal-text"></i> Journal Entries</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'accounting:journal_create' %}" class="erp-btn erp-btn-primary"><i class="bi bi-plus"></i> New Entry</a>
+    </div>
+</div>
+<form method="get" class="erp-form-row mb-3">
+    <div class="erp-form-group">
+        <select name="status" class="erp-form-select">
+            <option value="">All Status</option>
+            <option value="DRAFT" {% if request.GET.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+            <option value="POSTED" {% if request.GET.status == 'POSTED' %}selected{% endif %}>Posted</option>
+        </select>
+    </div>
+    <div class="erp-form-group">
+        <input type="date" name="date_from" class="erp-form-control" value="{{ request.GET.date_from }}">
+    </div>
+    <div class="erp-form-group">
+        <input type="date" name="date_to" class="erp-form-control" value="{{ request.GET.date_to }}">
+    </div>
+    <div class="erp-form-group">
+        <button type="submit" class="erp-btn erp-btn-outline">Filter</button>
+    </div>
+</form>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Entry #</th><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th>Status</th><th>Posted By</th><th></th></tr>
+            </thead>
+            <tbody>
+                {% for e in entries %}
+                <tr>
+                    <td><code>{{ e.entry_number }}</code></td>
+                    <td>{{ e.date }}</td>
+                    <td>{{ e.description|truncatechars:60 }}</td>
+                    <td>TSh{{ e.total_debit|intcomma }}</td>
+                    <td>TSh{{ e.total_credit|intcomma }}</td>
+                    <td>
+                        <span class="erp-badge erp-badge-{% if e.status == 'POSTED' %}success{% elif e.status == 'VOIDED' %}danger{% else %}warning{% endif %}">
+                            {{ e.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ e.posted_by|default:"-" }}</td>
+                    <td><a href="{% url 'accounting:journal_detail' pk=e.pk %}" class="erp-btn erp-btn-outline erp-btn-sm">View</a></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8">
+                        <div class="erp-empty"><i class="bi bi-inbox"></i><p>No journal entries.</p></div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

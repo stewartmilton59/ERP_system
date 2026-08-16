@@ -1,0 +1,107 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}{{ customer }} - ERP{% endblock %}
+{% block topbar_title %}Customer Detail{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-person"></i> {{ customer.full_name }}</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'sales:customer_edit' pk=customer.pk %}" class="erp-btn erp-btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+        <a href="{% url 'sales:customer_list' %}" class="erp-btn erp-btn-outline"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-4 mb-4">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6><i class="bi bi-person-badge" style="color:var(--erp-primary);"></i> Profile</h6>
+            </div>
+            <div class="erp-card-body">
+                <div style="display:flex;flex-direction:column;gap:14px;">
+                    <div>
+                        <div class="erp-form-label">Full Name</div>
+                        <div style="font-size:15px;font-weight:600;">{{ customer.full_name }}</div>
+                    </div>
+                    <div>
+                        <div class="erp-form-label">Email</div>
+                        <div style="font-size:15px;">{{ customer.email|default:"Not provided" }}</div>
+                    </div>
+                    <div>
+                        <div class="erp-form-label">Phone</div>
+                        <div style="font-size:15px;">{{ customer.phone|default:"Not provided" }}</div>
+                    </div>
+                    <div>
+                        <div class="erp-form-label">Address</div>
+                        <div style="font-size:15px;">{{ customer.address|default:"Not provided" }}</div>
+                    </div>
+                    <div>
+                        <div class="erp-form-label">Status</div>
+                        {% if customer.is_active %}
+                        <span class="erp-badge erp-badge-success">Active</span>
+                        {% else %}
+                        <span class="erp-badge erp-badge-danger">Inactive</span>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div class="erp-form-label">Registered</div>
+                        <div style="font-size:14px;color:var(--erp-text-secondary);">{{ customer.created_at|date:"N j, Y" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8 mb-4">
+        <div class="erp-card">
+            <div class="erp-card-header">
+                <h6><i class="bi bi-receipt" style="color:var(--erp-success);"></i> Recent Invoices</h6>
+            </div>
+            <div class="erp-card-body">
+                <div class="table-responsive">
+                    <table class="erp-table">
+                        <thead>
+                            <tr><th>Invoice #</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for inv in invoices %}
+                            <tr>
+                                <td><a href="{% url 'sales:invoice_detail' pk=inv.pk %}" style="color:var(--erp-primary);text-decoration:none;font-weight:500;">{{ inv.invoice_number }}</a></td>
+                                <td>{{ inv.created_at|date:"M j, Y" }}</td>
+                                <td>TSh {{ inv.grand_total|intcomma }}</td>
+                                <td>TSh {{ inv.amount_paid|intcomma }}</td>
+                                <td>
+                                    {% if inv.balance_due > 0 %}
+                                    <span style="color:var(--erp-danger);font-weight:600;">TSh {{ inv.balance_due|intcomma }}</span>
+                                    {% else %}
+                                    <span style="color:var(--erp-success);">TSh 0</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if inv.status == 'PAID' %}
+                                    <span class="erp-badge erp-badge-success">Paid</span>
+                                    {% elif inv.status == 'VOID' %}
+                                    <span class="erp-badge erp-badge-danger">Void</span>
+                                    {% else %}
+                                    <span class="erp-badge erp-badge-warning">{{ inv.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="erp-empty">
+                                        <i class="bi bi-inbox"></i>
+                                        <p>No invoices yet.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

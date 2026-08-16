@@ -1,0 +1,29 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Sales by Warehouse - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-building"></i> Sales by Warehouse</h4>
+</div>
+<form method="get" class="erp-form-group">
+    <div class="erp-form-group"><label class="erp-form-label">From</label><input type="date" name="date_from" class="erp-form-control" value="{{ date_from }}"></div>
+    <div class="erp-form-group"><label class="erp-form-label">To</label><input type="date" name="date_to" class="erp-form-control" value="{{ date_to }}"></div>
+    <button type="submit" class="erp-btn erp-btn-outline">Filter</button>
+</form>
+<div class="row">
+    {% for wh in warehouse_data %}
+    <div class="col-md-4 mb-3">
+        <div class="erp-card">
+            <div class="erp-card-body">
+                <h5>{{ wh.warehouse__name }}</h5>
+                <h3 class="text-primary">TSh{{ wh.total_sales|intcomma }}</h3>
+                <p class="mb-0">{{ wh.invoice_count }} invoices | {{ wh.items_sold }} items sold</p>
+                <small class="text-muted">Avg: TSh{{ wh.avg_invoice|intcomma }}/invoice</small>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No warehouse sales data available.</p></div></div>
+    {% endfor %}
+</div>
+{% endblock %}

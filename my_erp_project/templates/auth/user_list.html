@@ -1,0 +1,41 @@
+{% extends "base/base.html" %}
+{% block title %}Users - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-people"></i> Users</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'auth:user_create' %}" class="erp-btn erp-btn-primary"><i class="bi bi-plus"></i> Add User</a>
+    </div>
+</div>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Branch</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.get_full_name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td><span class="erp-badge erp-badge-info">{{ u.role }}</span></td>
+                    <td>{{ u.branch }}</td>
+                    <td>{% if u.is_active_employee %}<span class="erp-badge erp-badge-success">Active</span>{% else %}<span class="erp-badge erp-badge-danger">Inactive</span>{% endif %}</td>
+                    <td><a href="{% url 'auth:user_edit' pk=u.pk %}" class="erp-btn erp-btn-outline erp-btn-sm">Edit</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No users found.</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% if is_paginated %}
+<div class="erp-pagination">
+    {% if page_obj.has_previous %}<a class="erp-btn erp-btn-outline erp-btn-sm" href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+    <span class="erp-btn erp-btn-sm">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="erp-btn erp-btn-outline erp-btn-sm" href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

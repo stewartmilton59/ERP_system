@@ -1,0 +1,59 @@
+{% extends "base/base.html" %}
+{% block title %}Products - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-box-seam"></i> Products</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'inventory:category_list' %}" class="erp-btn erp-btn-outline erp-btn-sm">Categories</a>
+        <a href="{% url 'inventory:product_create' %}" class="erp-btn erp-btn-primary"><i class="bi bi-plus"></i> Add Product</a>
+    </div>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <div class="erp-search"><i class="bi bi-search"></i><input type="text" name="search" class="erp-form-control" placeholder="Search by name, SKU, barcode..." value="{{ request.GET.search }}"></div>
+    </div>
+    <div class="col-md-3">
+        <select name="category" class="erp-form-select">
+            <option value="">All Categories</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="erp-btn erp-btn-outline">Search</button></div>
+</form>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <div class="table-responsive">
+            <table class="erp-table">
+                <thead>
+                    <tr><th>SKU</th><th>Name</th><th>Category</th><th>Unit Price</th><th>Cost Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in products %}
+                    <tr>
+                        <td><code>{{ p.sku }}</code></td>
+                        <td>{{ p.name }}</td>
+                        <td>{{ p.category|default:"-" }}</td>
+                        <td>TSh{{ p.unit_price }}</td>
+                        <td>TSh{{ p.cost_price }}</td>
+                        <td>{% if p.needs_reorder %}<span class="erp-badge erp-badge-danger fw-bold">{{ p.total_stock }}</span>{% else %}{{ p.total_stock }}{% endif %}</td>
+                        <td>{% if p.is_active %}<span class="erp-badge erp-badge-success">Active</span>{% else %}<span class="erp-badge erp-badge-warning">Inactive</span>{% endif %}</td>
+                        <td>
+                            <a href="{% url 'inventory:product_detail' pk=p.pk %}" class="erp-btn erp-btn-outline erp-btn-sm">View</a>
+                            <a href="{% url 'inventory:product_edit' pk=p.pk %}" class="erp-btn erp-btn-primary erp-btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No products found.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% if is_paginated %}
+<div class="erp-pagination">
+    {% if page_obj.has_previous %}<a class="erp-btn erp-btn-outline erp-btn-sm" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Previous</a>{% endif %}
+    <span class="erp-badge erp-badge-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}<a class="erp-btn erp-btn-outline erp-btn-sm" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}">Next</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

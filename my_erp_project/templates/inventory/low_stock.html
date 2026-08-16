@@ -1,0 +1,30 @@
+{% extends "base/base.html" %}
+{% block title %}Low Stock Alerts - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-exclamation-triangle"></i> Low Stock Alerts</h4>
+</div>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <div class="table-responsive">
+            <table class="erp-table">
+                <thead>
+                    <tr><th>SKU</th><th>Product</th><th>Total Stock</th><th>Reorder Threshold</th><th>Deficit</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in low_stock_products %}
+                    <tr>
+                        <td><code>{{ p.sku }}</code></td><td>{{ p.name }}</td>
+                        <td><span class="erp-badge erp-badge-danger fw-bold">{{ p.total_stock|default:0 }}</span></td>
+                        <td>{{ p.reorder_threshold }}</td>
+                        <td><span class="erp-badge erp-badge-danger">{{ p.reorder_threshold|add:p.total_stock|default:0 }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5"><div class="erp-alert erp-alert-success"><p>All products are above reorder threshold.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

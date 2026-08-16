@@ -1,0 +1,56 @@
+{% extends "base/base.html" %}
+{% block title %}Receive Stock - ERP{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="erp-card">
+            <div class="erp-card-header"><h6><i class="bi bi-arrow-down-circle"></i> Receive Stock</h6></div>
+            <div class="erp-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Product</label>
+                        <select name="product_id" class="erp-form-select" required>
+                            <option value="">Select Product</option>
+                            {% for p in products %}<option value="{{ p.pk }}">{{ p.sku }} - {{ p.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Warehouse</label>
+                        <select name="warehouse_id" class="erp-form-select" required>
+                            <option value="">Select Warehouse</option>
+                            {% for w in warehouses %}<option value="{{ w.pk }}">{{ w.code }} - {{ w.name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="erp-form-group">
+                                <label class="erp-form-label">Quantity</label>
+                                <input type="number" name="quantity" class="erp-form-control" step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="erp-form-group">
+                                <label class="erp-form-label">Unit Cost</label>
+                                <input type="number" name="unit_cost" class="erp-form-control" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="erp-form-group">
+                                <label class="erp-form-label">Batch Number</label>
+                                <input type="text" name="batch_number" class="erp-form-control">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Notes</label>
+                        <textarea name="notes" class="erp-form-control" rows="2"></textarea>
+                    </div>
+                    <button type="submit" class="erp-btn erp-btn-success">Receive Stock</button>
+                    <a href="{% url 'inventory:stock_list' %}" class="erp-btn erp-btn-outline">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

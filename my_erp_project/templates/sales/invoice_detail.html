@@ -1,0 +1,104 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}INV-{{ invoice.invoice_number }} - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-receipt"></i> Invoice {{ invoice.invoice_number }}</h4>
+    <div class="erp-toolbar">
+        <span class="erp-badge erp-badge-{% if invoice.status == 'PAID' %}success{% elif invoice.status == 'VOIDED' %}danger{% else %}warning{% endif %} fs-6">{{ invoice.get_status_display }}</span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-8">
+        <div class="erp-card">
+            <div class="erp-card-header"><h6>Invoice Details</h6></div>
+            <div class="erp-card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Customer:</strong> {{ invoice.customer|default:"Walk-in" }}<br>
+                        <strong>Warehouse:</strong> {{ invoice.warehouse }}<br>
+                        <strong>Payment Type:</strong> {{ invoice.get_payment_type_display }}<br>
+                        <strong>Date:</strong> {{ invoice.created_at|date:"Y-m-d H:i" }}
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <strong>Created by:</strong> {{ invoice.created_by }}<br>
+                        <strong>Due Date:</strong> {{ invoice.due_date }}
+                    </div>
+                </div>
+                <table class="erp-table">
+                    <thead>
+                        <tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Discount</th><th>Tax</th><th>Total</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>{{ item.product_name }}</td><td>{{ item.quantity }}</td>
+                            <td>TSh{{ item.unit_price|intcomma }}</td><td>TSh{{ item.discount|intcomma }}</td>
+                            <td>TSh{{ item.tax_amount|intcomma }}</td><td>TSh{{ item.total_price|intcomma }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="row justify-content-end">
+                    <div class="col-md-4">
+                        <table class="erp-table">
+                            <tbody>
+                                <tr><th>Subtotal</th><td class="text-end">TSh{{ invoice.subtotal|intcomma }}</td></tr>
+                                <tr><th>Discount</th><td class="text-end">-TSh{{ invoice.discount_amount|intcomma }}</td></tr>
+                                <tr><th>Tax</th><td class="text-end">TSh{{ invoice.tax_amount|intcomma }}</td></tr>
+                                <tr><th>Grand Total</th><td class="text-end"><strong>TSh{{ invoice.grand_total|intcomma }}</strong></td></tr>
+                                <tr><th>Amount Paid</th><td class="text-end">TSh{{ invoice.amount_paid|intcomma }}</td></tr>
+                                {% if invoice.balance_due > 0 %}
+                                <tr><th>Balance Due</th><td class="text-end"><strong>TSh{{ invoice.balance_due|intcomma }}</strong></td></tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        {% if invoice.balance_due > 0 and invoice.status != 'VOIDED' %}
+        <div class="erp-card mb-3">
+            <div class="erp-card-header"><h6>Record Payment</h6></div>
+            <div class="erp-card-body">
+                <form method="post" action="{% url 'sales:invoice_pay' pk=invoice.pk %}">
+                    {% csrf_token %}
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Amount</label>
+                        <input type="number" name="amount" class="erp-form-control" step="0.01" min="0.01" max="{{ invoice.balance_due }}" value="{{ invoice.balance_due }}">
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Payment Mode</label>
+                        <select name="payment_mode_id" class="erp-form-select">
+                            <option value="1">Cash</option>
+                        </select>
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Notes</label>
+                        <input type="text" name="notes" class="erp-form-control">
+                    </div>
+                    <button type="submit" class="erp-btn erp-btn-success">Record Payment</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        <div class="erp-card">
+            <div class="erp-card-header"><h6>Actions</h6></div>
+            <div class="erp-card-body">
+                <a href="{% url 'sales:invoice_list' %}" class="erp-btn erp-btn-outline">Back to List</a>
+                {% if invoice.status != 'VOIDED' %}
+                <form method="post" action="{% url 'sales:invoice_void' pk=invoice.pk %}">
+                    {% csrf_token %}
+                    <div class="erp-form-group">
+                        <input type="text" name="reason" class="erp-form-control" placeholder="Void reason">
+                    </div>
+                    <button type="submit" class="erp-btn erp-btn-danger">Void Invoice</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

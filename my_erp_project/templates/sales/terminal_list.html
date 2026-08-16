@@ -1,0 +1,42 @@
+{% extends "base/base.html" %}
+{% block title %}POS Terminals - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-terminal"></i> POS Terminal Sessions</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'sales:terminal_open' %}" class="erp-btn erp-btn-primary"><i class="bi bi-play"></i> Open Session</a>
+    </div>
+</div>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Terminal</th><th>Cashier</th><th>Warehouse</th><th>Opening</th><th>Sales</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for s in sessions %}
+                <tr>
+                    <td>{{ s.terminal_id }}</td>
+                    <td>{{ s.cashier }}</td>
+                    <td>{{ s.warehouse }}</td>
+                    <td>TSh{{ s.opening_balance }}</td>
+                    <td>TSh{{ s.total_sales }}</td>
+                    <td><span class="erp-badge erp-badge-{% if s.status == 'OPEN' %}success{% else %}info{% endif %}">{{ s.get_status_display }}</span></td>
+                    <td>
+                        {% if s.status == 'OPEN' %}
+                        <form method="post" action="{% url 'sales:terminal_close' pk=s.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="number" name="closing_balance" class="erp-form-control" style="width:100px;display:inline-block" step="0.01" placeholder="Closing balance" required>
+                            <button class="erp-btn erp-btn-danger erp-btn-sm">Close</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="erp-empty"><i class="bi bi-inbox"></i><p>No sessions.</p></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

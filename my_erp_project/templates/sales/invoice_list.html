@@ -1,0 +1,56 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Invoices - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-receipt"></i> Invoices</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'sales:invoice_create' %}" class="erp-btn erp-btn-primary"><i class="bi bi-plus"></i> New Invoice</a>
+    </div>
+</div>
+<form method="get" class="erp-form-group mb-3">
+    <div class="erp-search">
+        <select name="status" class="erp-form-select">
+            <option value="">All Status</option>
+            <option value="DRAFT" {% if request.GET.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+            <option value="SENT" {% if request.GET.status == 'SENT' %}selected{% endif %}>Sent</option>
+            <option value="PAID" {% if request.GET.status == 'PAID' %}selected{% endif %}>Paid</option>
+            <option value="PARTIAL" {% if request.GET.status == 'PARTIAL' %}selected{% endif %}>Partial</option>
+            <option value="OVERDUE" {% if request.GET.status == 'OVERDUE' %}selected{% endif %}>Overdue</option>
+            <option value="VOIDED" {% if request.GET.status == 'VOIDED' %}selected{% endif %}>Voided</option>
+        </select>
+        <button type="submit" class="erp-btn erp-btn-outline">Filter</button>
+    </div>
+</form>
+<div class="erp-card">
+    <div class="erp-card-header"><h6>Invoices</h6></div>
+    <div class="erp-card-body">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Invoice #</th><th>Customer</th><th>Warehouse</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for inv in invoices %}
+                <tr>
+                    <td><code>{{ inv.invoice_number }}</code></td>
+                    <td>{{ inv.customer|default:"Walk-in" }}</td>
+                    <td>{{ inv.warehouse }}</td>
+                    <td>TSh{{ inv.grand_total|intcomma }}</td>
+                    <td>TSh{{ inv.amount_paid|intcomma }}</td>
+                    <td>{% if inv.balance_due > 0 %}<span class="text-danger">TSh{{ inv.balance_due|intcomma }}</span>{% else %}TSh 0{% endif %}</td>
+                    <td>
+                        <span class="erp-badge erp-badge-{% if inv.status == 'PAID' %}success{% elif inv.status == 'SENT' %}warning{% elif inv.status == 'VOIDED' %}danger{% elif inv.status == 'OVERDUE' %}danger{% else %}info{% endif %}">
+                            {{ inv.get_status_display }}
+                        </span>
+                    </td>
+                    <td>{{ inv.created_at|date:"Y-m-d" }}</td>
+                    <td><a href="{% url 'sales:invoice_detail' pk=inv.pk %}" class="erp-btn erp-btn-outline erp-btn-sm">View</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="erp-empty"><i class="bi bi-inbox"></i><p>No invoices.</p></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

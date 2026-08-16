@@ -1,0 +1,41 @@
+{% extends "base/base.html" %}
+{% block title %}Stock Levels - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-stack"></i> Stock Levels</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'inventory:receive_stock' %}" class="erp-btn erp-btn-success erp-btn-sm"><i class="bi bi-arrow-down"></i> Receive</a>
+        <a href="{% url 'inventory:adjust_stock' %}" class="erp-btn erp-btn-danger erp-btn-sm"><i class="bi bi-pencil"></i> Adjust</a>
+    </div>
+</div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="warehouse" class="erp-form-select">
+            <option value="">All Warehouses</option>
+            {% for w in warehouses %}<option value="{{ w.pk }}" {% if request.GET.warehouse == w.pk|slugify %}selected{% endif %}>{{ w }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="erp-btn erp-btn-outline">Filter</button></div>
+</form>
+<div class="erp-card">
+    <div class="erp-card-body">
+        <div class="table-responsive">
+            <table class="erp-table">
+                <thead>
+                    <tr><th>Product</th><th>SKU</th><th>Warehouse</th><th>Quantity</th></tr>
+                </thead>
+                <tbody>
+                    {% for sl in stock_levels %}
+                    <tr>
+                        <td>{{ sl.product.name }}</td><td><code>{{ sl.product.sku }}</code></td>
+                        <td>{{ sl.warehouse }}</td><td>{{ sl.quantity }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4"><div class="erp-empty"><i class="bi bi-inbox"></i><p>No stock records.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

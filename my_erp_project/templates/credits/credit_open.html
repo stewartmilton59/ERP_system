@@ -1,0 +1,35 @@
+{% extends "base/base.html" %}
+{% block title %}Open Credit Account - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-credit-card"></i> Open Credit Account</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'credits:account_list' %}" class="erp-btn erp-btn-outline">Cancel</a>
+    </div>
+</div>
+<div class="row justify-content-center"><div class="col-md-6">
+    <div class="erp-card">
+        <div class="erp-card-header"><h6>Open Credit Account</h6></div>
+        <div class="erp-card-body">
+            <form method="post">{% csrf_token %}
+                <div class="erp-form-group">
+                    <label class="erp-form-label">Customer</label>
+                    <select name="customer_id" class="erp-form-select" required>
+                        <option value="">Select</option>
+                        {% for c in customers %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="erp-form-group">
+                    <label class="erp-form-label">Credit Limit</label>
+                    <input type="number" name="credit_limit" class="erp-form-control" step="0.01" min="0" required>
+                </div>
+                <div class="erp-form-group">
+                    <label class="erp-form-label">Payment Terms (days)</label>
+                    <input type="number" name="payment_terms_days" class="erp-form-control" value="30">
+                </div>
+                <button type="submit" class="erp-btn erp-btn-primary">Open Account</button>
+            </form>
+        </div>
+    </div>
+</div></div>
+{% endblock %}

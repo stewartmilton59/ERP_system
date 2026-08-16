@@ -1,0 +1,45 @@
+{% extends "base/base.html" %}
+{% block title %}Generate Report - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-file-earmark-bar-graph"></i> Generate Report</h4>
+</div>
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="erp-card">
+            <div class="erp-card-header"><h6>Report Details</h6></div>
+            <div class="erp-card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Report Type</label>
+                        <select name="report_type" class="erp-form-select" required>
+                            <option value="pnl">Profit & Loss</option>
+                            <option value="inventory">Inventory Valuation</option>
+                            <option value="customer_statement">Customer Statement</option>
+                        </select>
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Date From</label>
+                        <input type="date" name="date_from" class="erp-form-control">
+                    </div>
+                    <div class="erp-form-group">
+                        <label class="erp-form-label">Date To</label>
+                        <input type="date" name="date_to" class="erp-form-control">
+                    </div>
+                    <div class="erp-form-group" id="customerIdField" style="display:none">
+                        <label class="erp-form-label">Customer ID</label>
+                        <input type="number" name="customer_id" class="erp-form-control">
+                    </div>
+                    <button type="submit" class="erp-btn erp-btn-primary">Generate Report</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.querySelector('[name=report_type]').addEventListener('change', function() {
+    document.getElementById('customerIdField').style.display = this.value === 'customer_statement' ? 'block' : 'none';
+});
+</script>
+{% endblock %}
