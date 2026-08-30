@@ -5,6 +5,7 @@ app_name = 'credits'
 
 urlpatterns = [
     path('accounts/', views.CreditAccountListView.as_view(), name='account_list'),
+    path('payments/', views.CreditPaymentListView.as_view(), name='payments'),
     path('accounts/create/', views.CreditAccountCreateView.as_view(), name='account_create'),
     path('accounts/<uuid:pk>/', views.CreditAccountDetailView.as_view(), name='account_detail'),
     path('accounts/<uuid:pk>/settle/', views.CreditSettlementView.as_view(), name='settle'),

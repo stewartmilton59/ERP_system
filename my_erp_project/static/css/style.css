@@ -532,6 +532,22 @@ body {
     display: block;
 }
 
+.erp-form-hint {
+    font-weight: 400;
+    color: var(--erp-text-muted, #94a3b8);
+    font-size: 12px;
+}
+
+.erp-item-heading {
+    padding: 0 2px;
+    margin-bottom: 2px;
+}
+
+.erp-item-heading .erp-form-label {
+    margin-bottom: 0;
+    font-size: 12px;
+}
+
 .erp-form-group {
     margin-bottom: 18px;
 }
@@ -915,4 +931,95 @@ body {
 
 @media (max-width: 767.98px) {
     .erp-two-col { grid-template-columns: 1fr; }
+}
+
+/* ===== RESPONSIVE TABLE WRAPPER ===== */
+.erp-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: var(--erp-radius-sm);
+}
+
+.erp-table-wrap .erp-table {
+    min-width: 720px;
+}
+
+.erp-table-wrap .erp-table.erp-table-narrow {
+    min-width: 0;
+}
+
+/* ===== FORM ROW GRID ===== */
+.erp-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.erp-form-row .erp-form-group {
+    margin-bottom: 0;
+}
+
+.erp-row-center {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.erp-row-center > .erp-card {
+    width: 100%;
+    max-width: 720px;
+}
+
+/* Inline labels for dynamic grid rows (journal lines, invoice items) */
+.erp-inline-label {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--erp-text-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 575.98px) {
+    .erp-content { padding: 16px; }
+    .erp-card-body { padding: 18px 16px; }
+    .erp-card-header { padding: 14px 16px; }
+    .erp-topbar { padding: 0 14px; }
+    .erp-footer { padding: 16px 14px; }
+
+    .erp-page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+    .erp-page-header h4 { font-size: 19px; }
+    .erp-page-header .erp-toolbar { width: 100%; }
+    .erp-page-header .erp-toolbar .erp-btn { flex: 1; justify-content: center; }
+
+    .erp-stat-card .stat-value { font-size: 20px; }
+
+    .erp-form-row { grid-template-columns: 1fr; }
+
+    .erp-search { flex-wrap: wrap; padding: 8px 12px; }
+    .erp-search input { width: 100%; }
+    .erp-search .erp-btn { margin-top: 6px; width: 100%; justify-content: center; }
+
+    /* Show inline labels inside dynamic rows on mobile */
+    .erp-inline-label { display: block; }
+    .erp-item-heading { display: none; }
+    .erp-item-heading .erp-form-label { display: none; }
+
+    .erp-pagination { flex-wrap: wrap; }
+    .erp-toolbar { width: 100%; }
+    .erp-toolbar .erp-btn { flex: 1; justify-content: center; }
+
+    .erp-messages { left: 16px; right: 16px; max-width: none; }
+}
+
+@media (max-width: 991.98px) {
+    .erp-form-row { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 }

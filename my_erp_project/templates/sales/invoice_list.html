@@ -9,8 +9,9 @@
     </div>
 </div>
 <form method="get" class="erp-form-group mb-3">
+    <label class="erp-form-label">Invoice Status</label>
     <div class="erp-search">
-        <select name="status" class="erp-form-select">
+        <select name="status" class="erp-form-select" style="border:none;background:transparent;padding:10px 0;font-size:14px;color:var(--erp-text);">
             <option value="">All Status</option>
             <option value="DRAFT" {% if request.GET.status == 'DRAFT' %}selected{% endif %}>Draft</option>
             <option value="SENT" {% if request.GET.status == 'SENT' %}selected{% endif %}>Sent</option>
@@ -25,6 +26,7 @@
 <div class="erp-card">
     <div class="erp-card-header"><h6>Invoices</h6></div>
     <div class="erp-card-body">
+        <div class="erp-table-wrap">
         <table class="erp-table">
             <thead>
                 <tr><th>Invoice #</th><th>Customer</th><th>Warehouse</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Date</th><th>Actions</th></tr>
@@ -51,6 +53,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

@@ -14,6 +14,7 @@
             <h6>Entry Details</h6>
         </div>
         <div class="erp-card-body">
+            <div class="erp-table-wrap">
             <table class="erp-table">
                 <tbody>
                     <tr><th>Date</th><td>{{ entry.date }}</td></tr>
@@ -23,7 +24,9 @@
                     <tr><th>Posted At</th><td>{{ entry.posted_at|default:"-" }}</td></tr>
                 </tbody>
             </table>
+            </div>
             <h6>Journal Items</h6>
+            <div class="erp-table-wrap">
             <table class="erp-table">
                 <thead>
                     <tr><th>Account</th><th>Debit</th><th>Credit</th><th>Description</th></tr>
@@ -42,6 +45,7 @@
                     <tr><th>Total</th><th>TSh{{ entry.total_debit|intcomma }}</th><th>TSh{{ entry.total_credit|intcomma }}</th><th></th></tr>
                 </tfoot>
             </table>
+            </div>
         </div>
     </div>
 </div>

@@ -59,30 +59,28 @@ def gross_profit_for_period(start_date, end_date):
 
 
 def daily_sales_trend(start_date, end_date):
-    """Get daily sales data for charting."""
-    from apps.sales.models import Invoice
-    return Invoice.objects.filter(
-        created_at__date__gte=start_date,
-        created_at__date__lte=end_date,
-        status='PAID',
+    """Get daily sales (payments received) data for charting."""
+    from apps.sales.models import InvoicePayment
+    return InvoicePayment.objects.filter(
+        payment_date__gte=start_date,
+        payment_date__lte=end_date,
     ).annotate(
-        day=TruncDate('created_at')
+        day=TruncDate('payment_date')
     ).values('day').annotate(
-        total=Sum('grand_total'),
+        total=Sum('amount'),
         count=Count('id'),
     ).order_by('day')
 
 
 def monthly_revenue_trend(year):
-    """Get monthly revenue for a year."""
-    from apps.sales.models import Invoice
-    return Invoice.objects.filter(
-        created_at__year=year,
-        status='PAID',
+    """Get monthly sales (payments received) for a year."""
+    from apps.sales.models import InvoicePayment
+    return InvoicePayment.objects.filter(
+        payment_date__year=year,
     ).annotate(
-        month=TruncMonth('created_at')
+        month=TruncMonth('payment_date')
     ).values('month').annotate(
-        total=Sum('grand_total'),
+        total=Sum('amount'),
         count=Count('id'),
     ).order_by('month')
 

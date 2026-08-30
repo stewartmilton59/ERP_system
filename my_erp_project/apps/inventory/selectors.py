@@ -18,9 +18,9 @@ def get_active_products(search=None, category_id=None):
 def get_low_stock_products(warehouse_id=None):
     """Get products at or below reorder threshold."""
     qs = Product.objects.filter(is_active=True).annotate(
-        total_stock=Sum('stock_levels__quantity', filter=Q(stock_levels__is_deleted=False))
+        stock_qty=Sum('stock_levels__quantity', filter=Q(stock_levels__is_deleted=False))
     ).filter(
-        total_stock__lte=F('reorder_threshold')
+        stock_qty__lte=F('reorder_threshold')
     )
     if warehouse_id:
         qs = qs.filter(stock_levels__warehouse_id=warehouse_id)
@@ -67,11 +67,15 @@ def get_inventory_valuation(warehouse_id=None):
     for stock in qs:
         value = stock.quantity * stock.product.cost_price
         results.append({
-            'product': stock.product,
-            'warehouse': stock.warehouse,
-            'quantity': stock.quantity,
-            'cost_price': stock.product.cost_price,
-            'value': value,
+            'product_sku': stock.product.sku,
+            'product_name': stock.product.name,
+            'product_id': str(stock.product.pk),
+            'warehouse_code': stock.warehouse.code,
+            'warehouse_name': stock.warehouse.name,
+            'warehouse_id': str(stock.warehouse.pk),
+            'quantity': float(stock.quantity),
+            'cost_price': float(stock.product.cost_price),
+            'value': float(value),
         })
     
     return results

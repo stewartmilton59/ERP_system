@@ -14,7 +14,11 @@
             <div class="erp-card-body">
                 {% for a in accounts %}
                 <div class="border-bottom py-1">
-                    {{ a.customer }} - TSh{{ a.outstanding_balance|intcomma }}
+                    <div><strong>{{ a.customer }}</strong></div>
+                    <div class="d-flex justify-content-between">
+                        <small class="text-muted">{{ a.invoice_number|default:"" }} {% if a.age_days is not None %}· {{ a.age_days }} days{% endif %}</small>
+                        <span>TSh{{ a.outstanding_balance|intcomma }}</span>
+                    </div>
                 </div>
                 {% empty %}
                 <div class="erp-empty"><i class="bi bi-inbox"></i><p>None</p></div>

@@ -104,8 +104,8 @@ class ReceiveStockView(ERPLoginRequiredMixin, RoleRequiredMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         try:
             services.receive_stock(
-                product_id=int(request.POST['product_id']),
-                warehouse_id=int(request.POST['warehouse_id']),
+                product_id=request.POST['product_id'],
+                warehouse_id=request.POST['warehouse_id'],
                 quantity=float(request.POST['quantity']),
                 unit_cost=float(request.POST['unit_cost']),
                 batch_number=request.POST.get('batch_number', ''),
@@ -132,8 +132,8 @@ class AdjustStockView(ERPLoginRequiredMixin, RoleRequiredMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         try:
             services.adjust_stock(
-                product_id=int(request.POST['product_id']),
-                warehouse_id=int(request.POST['warehouse_id']),
+                product_id=request.POST['product_id'],
+                warehouse_id=request.POST['warehouse_id'],
                 new_quantity=float(request.POST['new_quantity']),
                 reason=request.POST['reason'],
                 actor=request.user,

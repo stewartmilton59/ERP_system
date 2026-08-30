@@ -13,7 +13,8 @@
         <div class="erp-card">
             <div class="erp-card-header"><h6>Product Details</h6></div>
             <div class="erp-card-body">
-                <table class="erp-table">
+                <div class="erp-table-wrap erp-table-narrow">
+                <table class="erp-table erp-table-narrow">
                     <tr><th>SKU</th><td><code>{{ product.sku }}</code></td></tr>
                     <tr><th>Barcode</th><td>{{ product.barcode|default:"-" }}</td></tr>
                     <tr><th>Category</th><td>{{ product.category|default:"-" }}</td></tr>
@@ -25,6 +26,7 @@
                     <tr><th>Total Stock</th><td><strong>{{ product.total_stock }}</strong></td></tr>
                     <tr><th>Status</th><td>{% if product.is_active %}<span class="erp-badge erp-badge-success">Active</span>{% else %}<span class="erp-badge erp-badge-warning">Inactive</span>{% endif %}</td></tr>
                 </table>
+                </div>
             </div>
         </div>
     </div>
@@ -32,7 +34,8 @@
         <div class="erp-card mb-3">
             <div class="erp-card-header"><h6>Stock by Warehouse</h6></div>
             <div class="erp-card-body">
-                <table class="erp-table">
+                <div class="erp-table-wrap erp-table-narrow">
+                <table class="erp-table erp-table-narrow">
                     <thead><tr><th>Warehouse</th><th>Quantity</th></tr></thead>
                     <tbody>
                         {% for sl in stock_levels %}
@@ -42,6 +45,7 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
         <div class="erp-card">

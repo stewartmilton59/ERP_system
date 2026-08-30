@@ -72,10 +72,17 @@ class InvoiceCreateView(ERPLoginRequiredMixin, RoleRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         from apps.inventory.models import Product, Warehouse
+        from apps.credits.models import CustomerCreditAccount
         context['products'] = Product.objects.filter(is_active=True)
-        context['customers'] = Customer.objects.filter(is_active=True)
         context['warehouses'] = Warehouse.objects.filter(is_active=True)
         context['payment_modes'] = PaymentMode.objects.filter(is_active=True)
+        credit_accounts = CustomerCreditAccount.objects.filter(is_active=True)
+        context['credit_customer_ids'] = set(credit_accounts.values_list('customer_id', flat=True))
+        customers = list(Customer.objects.filter(is_active=True))
+        credit_by_customer = {str(a.customer_id): a.available_credit for a in credit_accounts}
+        for cust in customers:
+            cust.available_credit = credit_by_customer.get(str(cust.pk))
+        context['customers'] = customers
         return context
 
     def post(self, request, *args, **kwargs):
@@ -97,7 +104,7 @@ class InvoiceCreateView(ERPLoginRequiredMixin, RoleRequiredMixin, TemplateView):
             
             invoice_data = {
                 'customer_id': request.POST.get('customer_id') or None,
-                'warehouse_id': int(request.POST['warehouse_id']),
+                'warehouse_id': request.POST['warehouse_id'],
                 'discount_amount': request.POST.get('discount_amount', 0),
                 'payment_type': request.POST.get('payment_type', 'CASH'),
                 'notes': request.POST.get('notes', ''),
@@ -111,7 +118,24 @@ class InvoiceCreateView(ERPLoginRequiredMixin, RoleRequiredMixin, TemplateView):
             messages.success(request, f'Invoice {invoice.invoice_number} created successfully.')
             return redirect('sales:invoice_detail', pk=invoice.pk)
         except Exception as e:
-            messages.error(request, f'Error creating invoice: {str(e)}')
+            if 'does not have a credit account' in str(e):
+                messages.error(
+                    request,
+                    'This customer does not have an active credit account. '
+                    'Open one in the Credits section before making a credit sale, '
+                    'or use Cash payment.',
+                )
+            elif 'Credit limit exceeded' in str(e):
+                messages.error(
+                    request,
+                    'Credit sale was not saved. This customer has reached their '
+                    'credit limit, so the sale cannot be posted on credit. '
+                    'Reduce the sale amount, collect a payment against the credit '
+                    'account, have a manager increase the credit limit, or use '
+                    'Cash/Card payment instead.',
+                )
+            else:
+                messages.error(request, f'Error creating invoice: {str(e)}')
             return self.get(request, *args, **kwargs)
 
 

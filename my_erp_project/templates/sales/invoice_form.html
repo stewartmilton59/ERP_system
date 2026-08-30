@@ -12,10 +12,10 @@
             {% csrf_token %}
             <div class="row mb-3">
                 <div class="col-md-3 erp-form-group">
-                    <label class="erp-form-label">Customer (optional for cash)</label>
+                    <label class="erp-form-label">Customer <span class="erp-form-hint">(optional for cash)</span></label>
                     <select name="customer_id" class="erp-form-select">
                         <option value="">Walk-in Customer</option>
-                        {% for c in customers %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}
+                        {% for c in customers %}<option value="{{ c.pk }}" {% if c.pk in credit_customer_ids %}data-credit="1"{% endif %} data-credit-avail="{{ c.available_credit|default:'' }}">{{ c }}{% if c.pk in credit_customer_ids %}(credit ✓ — avail TSh{{ c.available_credit|default:"0" }}){% else %} (no credit){% endif %}</option>{% endfor %}
                     </select>
                 </div>
                 <div class="col-md-3 erp-form-group">
@@ -34,31 +34,55 @@
                     </select>
                 </div>
                 <div class="col-md-2 erp-form-group">
-                    <label class="erp-form-label">Discount</label>
+                    <label class="erp-form-label">Discount <span class="erp-form-hint">(TSh)</span></label>
                     <input type="number" name="discount_amount" class="erp-form-control" step="0.01" value="0">
                 </div>
             </div>
 
             <h6>Invoice Items</h6>
+            <div class="row mb-1 erp-item-heading">
+                <div class="col-md-4 erp-form-label">Product</div>
+                <div class="col-md-2 erp-form-label">Quantity</div>
+                <div class="col-md-2 erp-form-label">Unit Price (TSh)</div>
+                <div class="col-md-2 erp-form-label">Discount (TSh)</div>
+                <div class="col-md-1 erp-form-label">Total</div>
+                <div class="col-md-1"></div>
+            </div>
             <div id="itemsContainer">
                 <div class="row mb-2 item-row">
                     <div class="col-md-4">
+                        <span class="erp-inline-label">Product</span>
                         <select name="product_id" class="erp-form-select item-product" required>
                             <option value="">Select Product</option>
                             {% for p in products %}<option value="{{ p.pk }}" data-price="{{ p.unit_price }}" data-tax="{{ p.tax_rate }}">{{ p.sku }} - {{ p.name }} (TSh{{ p.unit_price }})</option>{% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-2"><input type="number" name="quantity" class="erp-form-control item-qty" step="0.01" min="0.01" value="1" required></div>
-                    <div class="col-md-2"><input type="number" name="unit_price" class="erp-form-control item-price" step="0.01" required></div>
-                    <div class="col-md-2"><input type="number" name="discount" class="erp-form-control item-discount" step="0.01" value="0"></div>
-                    <div class="col-md-1"><input type="text" class="erp-form-control item-total" readonly></div>
-                    <div class="col-md-1"><button type="button" class="erp-btn erp-btn-danger erp-btn-sm remove-item"><i class="bi bi-trash"></i></button></div>
+                    <div class="col-md-2">
+                        <span class="erp-inline-label">Quantity</span>
+                        <input type="number" name="quantity" class="erp-form-control item-qty" step="0.01" min="0.01" value="1" required>
+                    </div>
+                    <div class="col-md-2">
+                        <span class="erp-inline-label">Unit Price (TSh)</span>
+                        <input type="number" name="unit_price" class="erp-form-control item-price" step="0.01" required>
+                    </div>
+                    <div class="col-md-2">
+                        <span class="erp-inline-label">Discount (TSh)</span>
+                        <input type="number" name="discount" class="erp-form-control item-discount" step="0.01" value="0">
+                    </div>
+                    <div class="col-md-1">
+                        <span class="erp-inline-label">Total</span>
+                        <input type="text" class="erp-form-control item-total" readonly>
+                    </div>
+                    <div class="col-md-1">
+                        <span class="erp-inline-label">&nbsp;</span>
+                        <button type="button" class="erp-btn erp-btn-danger erp-btn-sm remove-item"><i class="bi bi-trash"></i></button>
+                    </div>
                 </div>
             </div>
             <button type="button" class="erp-btn erp-btn-outline erp-btn-sm mb-3" id="addItem"><i class="bi bi-plus"></i> Add Item</button>
 
             <div class="mb-3 erp-form-group">
-                <label class="erp-form-label">Notes</label>
+                <label class="erp-form-label">Notes <span class="erp-form-hint">(optional info about the sale)</span></label>
                 <textarea name="notes" class="erp-form-control" rows="2"></textarea>
             </div>
 
@@ -79,18 +103,36 @@
 {% endblock %}
 {% block extra_js %}
 <script>
+function recalculate() {
+    var grandTotal = 0;
+    document.querySelectorAll('.item-row').forEach(function(row) {
+        var qty = parseFloat(row.querySelector('.item-qty').value) || 0;
+        var price = parseFloat(row.querySelector('.item-price').value) || 0;
+        var disc = parseFloat(row.querySelector('.item-discount').value) || 0;
+        var lineTotal = qty * price - disc;
+        if (lineTotal < 0) lineTotal = 0;
+        row.querySelector('.item-total').value = lineTotal.toFixed(2);
+        grandTotal += lineTotal;
+    });
+    var headerDisc = parseFloat(document.querySelector('[name=discount_amount]').value) || 0;
+    grandTotal -= headerDisc;
+    if (grandTotal < 0) grandTotal = 0;
+    document.getElementById('grandTotal').textContent = grandTotal.toFixed(2);
+}
+
 document.getElementById('addItem').addEventListener('click', function() {
     var container = document.getElementById('itemsContainer');
     var firstRow = container.querySelector('.item-row');
     var newRow = firstRow.cloneNode(true);
     newRow.querySelectorAll('input, select').forEach(el => el.value = el.tagName === 'SELECT' ? '' : (el.name === 'quantity' ? '1' : '0'));
     container.appendChild(newRow);
+    recalculate();
 });
 
 document.addEventListener('click', function(e) {
     if (e.target.classList.contains('remove-item') || e.target.closest('.remove-item')) {
         var row = e.target.closest('.item-row');
-        if (document.querySelectorAll('.item-row').length > 1) row.remove();
+        if (document.querySelectorAll('.item-row').length > 1) { row.remove(); recalculate(); }
     }
 });
 
@@ -101,10 +143,53 @@ document.addEventListener('change', function(e) {
         if (opt.dataset.price) {
             row.querySelector('.item-price').value = parseFloat(opt.dataset.price).toFixed(2);
         }
+        recalculate();
     }
 });
 
+document.addEventListener('input', function(e) {
+    if (e.target.classList.contains('item-qty') ||
+        e.target.classList.contains('item-price') ||
+        e.target.classList.contains('item-discount') ||
+        e.target.name === 'discount_amount') {
+        recalculate();
+    }
+});
+
+recalculate();
+
 document.getElementById('invoiceForm').addEventListener('submit', function(e) {
+    var paymentType = document.getElementById('paymentType').value;
+    var customerSel = document.querySelector('[name=customer_id]');
+    var customerOpt = customerSel.options[customerSel.selectedIndex];
+
+    if (paymentType === 'CREDIT') {
+        if (!customerSel.value) {
+            e.preventDefault();
+            alert('Credit sales require a customer. Please select a customer first.');
+            return;
+        }
+        if (!customerOpt.dataset.credit) {
+            e.preventDefault();
+            alert('This customer does not have an active credit account.\n\n'
+                  + 'Open a credit account in the Credits section before making a credit sale, '
+                  + 'or use Cash payment instead.');
+            return;
+        }
+
+        var grand = parseFloat(document.getElementById('grandTotal').textContent) || 0;
+        var avail = parseFloat(customerOpt.dataset.creditAvail);
+        if (isFinite(avail) && grand > avail) {
+            e.preventDefault();
+            alert('This credit sale is not allowed. The customer has reached their credit limit.\n\n'
+                  + 'Sale amount: TSh ' + grand.toFixed(2) + '\n'
+                  + 'Available credit: TSh ' + avail.toFixed(2) + '\n\n'
+                  + 'Reduce the amount, collect a payment, have a manager raise the credit '
+                  + 'limit, or use Cash/Card payment instead.');
+            return;
+        }
+    }
+
     var items = [];
     document.querySelectorAll('.item-row').forEach(function(row) {
         var product = row.querySelector('.item-product');
@@ -113,7 +198,7 @@ document.getElementById('invoiceForm').addEventListener('submit', function(e) {
         var disc = row.querySelector('.item-discount').value;
         if (product.value) {
             items.push({
-                product_id: parseInt(product.value),
+                product_id: product.value,
                 quantity: parseFloat(qty),
                 unit_price: parseFloat(price),
                 discount: parseFloat(disc) || 0

@@ -21,10 +21,41 @@ class CreditAccountListView(ERPLoginRequiredMixin, ListView):
         if search:
             from django.db.models import Q
             qs = qs.filter(Q(customer__first_name__icontains=search) | Q(customer__last_name__icontains=search))
-        show_all = self.request.GET.get('show_all')
-        if not show_all:
+        only_balance = self.request.GET.get('only_balance')
+        if only_balance:
             qs = qs.filter(outstanding_balance__gt=0)
         return qs
+
+
+class CreditPaymentListView(ERPLoginRequiredMixin, RoleRequiredMixin, ListView):
+    template_name = 'credits/credit_payments.html'
+    context_object_name = 'invoices'
+    paginate_by = 25
+    required_roles = ['ADMIN', 'CREDIT_OFFICER', 'CASHIER', 'MANAGER']
+
+    def get_queryset(self):
+        from apps.sales.models import Invoice
+        from django.db.models import Exists, OuterRef, Q
+        return Invoice.objects.filter(
+            payment_type='CREDIT',
+            status__in=['SENT', 'PARTIAL', 'OVERDUE'],
+        ).select_related('customer', 'warehouse').order_by('due_date')
+
+    def post(self, request, *args, **kwargs):
+        invoice_id = request.POST.get('invoice_id')
+        from apps.sales import services as sales_services
+        try:
+            txn = sales_services.record_payment(
+                invoice_id=invoice_id,
+                amount=float(request.POST['amount']),
+                payment_mode_id=None,
+                actor=request.user,
+                notes=request.POST.get('reference', ''),
+            )
+            messages.success(request, f'Payment recorded against invoice.')
+        except Exception as e:
+            messages.error(request, f'Error recording payment: {str(e)}')
+        return redirect('credits:payments')
 
 
 class CreditAccountDetailView(ERPLoginRequiredMixin, DetailView):
@@ -51,7 +82,7 @@ class CreditAccountCreateView(ERPLoginRequiredMixin, RoleRequiredMixin, Template
     def post(self, request, *args, **kwargs):
         try:
             account = services.open_credit_account(
-                customer_id=int(request.POST['customer_id']),
+                customer_id=request.POST['customer_id'],
                 credit_limit=float(request.POST['credit_limit']),
                 payment_terms_days=int(request.POST.get('payment_terms_days', 30)),
                 actor=request.user,
@@ -111,19 +142,57 @@ class AgingReportView(ERPLoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        from datetime import timedelta
+        from decimal import Decimal
         from django.utils import timezone
+        from apps.sales.models import Invoice
 
-        accounts = CustomerCreditAccount.objects.filter(
-            outstanding_balance__gt=0, is_active=True
-        ).select_related('customer')
+        # AR aging is computed from open credit invoices (the source of truth),
+        # not the running account balance which can drift. Unpaid/partially paid
+        # credit invoices are bucketed by how long they have been outstanding.
+        include_statuses = ['SENT', 'PARTIAL', 'OVERDUE']
+        invoices = Invoice.objects.filter(
+            payment_type='CREDIT',
+            status__in=include_statuses,
+        ).exclude(status='VOIDED').select_related('customer') \
+            .order_by('created_at')
 
-        aging = {'current': [], '30_days': [], '60_days': [], '90_days': [], 'over_90': []}
-        for account in accounts:
-            aging['current'].append(account)
+        aging = {
+            'current': [],
+            '30_days': [],
+            '60_days': [],
+            '90_days': [],
+            'over_90': [],
+        }
+
+        today = timezone.now().date()
+        total_receivables = Decimal('0')
+
+        for inv in invoices:
+            balance = inv.grand_total - inv.amount_paid
+            if balance <= 0:
+                continue
+            total_receivables += balance
+
+            age_days = (today - inv.created_at.date()).days if inv.created_at else 0
+            entry = {
+                'customer': inv.customer,
+                'outstanding_balance': balance,
+                'invoice_number': inv.invoice_number,
+                'due_date': inv.due_date or inv.created_at.date() if inv.created_at else None,
+                'age_days': max(age_days, 0),
+            }
+
+            if age_days <= 30:
+                aging['current'].append(entry)
+            elif age_days <= 60:
+                aging['30_days'].append(entry)
+            elif age_days <= 90:
+                aging['60_days'].append(entry)
+            elif age_days <= 120:
+                aging['90_days'].append(entry)
+            else:
+                aging['over_90'].append(entry)
 
         context['aging_data'] = aging
-        context['total_receivables'] = accounts.aggregate(
-            total=Sum('outstanding_balance')
-        )['total'] or 0
+        context['total_receivables'] = total_receivables
         return context

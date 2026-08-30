@@ -31,6 +31,7 @@
                 <div id="journalLines">
                     <div class="erp-form-row mb-2 line-row">
                         <div class="erp-form-group">
+                            <span class="erp-inline-label">Account</span>
                             <select class="erp-form-select line-account" required>
                                 <option value="">Select Account</option>
                                 {% for a in accounts %}
@@ -39,12 +40,15 @@
                             </select>
                         </div>
                         <div class="erp-form-group">
+                            <span class="erp-inline-label">Debit (TSh)</span>
                             <input type="number" class="erp-form-control line-debit" step="0.01" min="0" value="0">
                         </div>
                         <div class="erp-form-group">
+                            <span class="erp-inline-label">Credit (TSh)</span>
                             <input type="number" class="erp-form-control line-credit" step="0.01" min="0" value="0">
                         </div>
                         <div class="erp-form-group">
+                            <span class="erp-inline-label">Line Description</span>
                             <input type="text" class="erp-form-control line-desc" placeholder="Line description">
                         </div>
                         <div class="erp-form-group">
@@ -107,7 +111,7 @@ document.getElementById('journalForm').addEventListener('submit', function(e) {
         var acc = row.querySelector('.line-account').value;
         if (acc) {
             items.push({
-                account_id: parseInt(acc),
+                account_id: acc,
                 debit: parseFloat(row.querySelector('.line-debit').value) || 0,
                 credit: parseFloat(row.querySelector('.line-credit').value) || 0,
                 description: row.querySelector('.line-desc').value

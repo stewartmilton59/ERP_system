@@ -13,6 +13,7 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() in ("true", "1", "yes")
 ALLOWED_HOSTS: list[str] = []
 
 INSTALLED_APPS = [
+    "jazzmin",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -150,3 +151,37 @@ SOFT_DELETE_POLICY = True
 ACCOUNTING_CURRENCY = "TZS"
 CURRENCY_SYMBOL = "TSh"
 INVENTORY_VALUATION_METHOD = "FIFO"
+
+# ============================================================================
+# JAZZMIN ADMIN THEME
+# -------------------
+# django-jazzmin provides a modern UI for the Django admin (/admin/).
+# Only icons are customized here; everything else uses Jazzmin defaults.
+# ============================================================================
+JAZZMIN_SETTINGS = {
+    # icons shown next to each model/app in the admin navigation (Font Awesome)
+    "icons": {
+        "auth.User": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "authentication.User": "fas fa-user-cog",
+        "authentication.Role": "fas fa-tags",
+        "authentication.UserRoleAssignment": "fas fa-user-tag",
+        "inventory.Product": "fas fa-box",
+        "inventory.ProductCategory": "fas fa-tags",
+        "inventory.Warehouse": "fas fa-warehouse",
+        "inventory.StockLevel": "fas fa-layer-group",
+        "inventory.StockBatch": "fas fa-cubes",
+        "inventory.StockMovement": "fas fa-exchange-alt",
+        "sales.Customer": "fas fa-users",
+        "sales.PaymentMode": "fas fa-credit-card",
+        "sales.POSTerminalSession": "fas fa-terminal",
+        "sales.Invoice": "fas fa-file-invoice-dollar",
+        "credits.CustomerCreditAccount": "fas fa-credit-card",
+        "credits.CreditTransaction": "fas fa-hand-holding-usd",
+        "accounting.Account": "fas fa-book",
+        "accounting.JournalEntry": "fas fa-book-open",
+        "accounting.JournalItem": "fas fa-list",
+        "analytics.ReportCache": "fas fa-chart-line",
+        "core.AuditLog": "fas fa-history",
+    },
+}

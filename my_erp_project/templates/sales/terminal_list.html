@@ -9,6 +9,7 @@
 </div>
 <div class="erp-card">
     <div class="erp-card-body">
+        <div class="erp-table-wrap">
         <table class="erp-table">
             <thead>
                 <tr><th>Terminal</th><th>Cashier</th><th>Warehouse</th><th>Opening</th><th>Sales</th><th>Status</th><th>Actions</th></tr>
@@ -26,6 +27,7 @@
                         {% if s.status == 'OPEN' %}
                         <form method="post" action="{% url 'sales:terminal_close' pk=s.pk %}" class="d-inline">
                             {% csrf_token %}
+                            <span class="erp-inline-label">Closing balance</span>
                             <input type="number" name="closing_balance" class="erp-form-control" style="width:100px;display:inline-block" step="0.01" placeholder="Closing balance" required>
                             <button class="erp-btn erp-btn-danger erp-btn-sm">Close</button>
                         </form>
@@ -37,6 +39,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

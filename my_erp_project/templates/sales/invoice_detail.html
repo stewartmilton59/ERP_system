@@ -25,6 +25,7 @@
                         <strong>Due Date:</strong> {{ invoice.due_date }}
                     </div>
                 </div>
+                <div class="erp-table-wrap">
                 <table class="erp-table">
                     <thead>
                         <tr><th>Product</th><th>Qty</th><th>Unit Price</th><th>Discount</th><th>Tax</th><th>Total</th></tr>
@@ -39,9 +40,11 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                </div>
                 <div class="row justify-content-end">
                     <div class="col-md-4">
-                        <table class="erp-table">
+                        <div class="erp-table-wrap erp-table-narrow">
+                        <table class="erp-table erp-table-narrow">
                             <tbody>
                                 <tr><th>Subtotal</th><td class="text-end">TSh{{ invoice.subtotal|intcomma }}</td></tr>
                                 <tr><th>Discount</th><td class="text-end">-TSh{{ invoice.discount_amount|intcomma }}</td></tr>
@@ -53,6 +56,7 @@
                                 {% endif %}
                             </tbody>
                         </table>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -92,6 +96,7 @@
                 <form method="post" action="{% url 'sales:invoice_void' pk=invoice.pk %}">
                     {% csrf_token %}
                     <div class="erp-form-group">
+                        <label class="erp-form-label">Void Reason</label>
                         <input type="text" name="reason" class="erp-form-control" placeholder="Void reason">
                     </div>
                     <button type="submit" class="erp-btn erp-btn-danger">Void Invoice</button>

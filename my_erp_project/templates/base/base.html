@@ -79,6 +79,9 @@
                 <a class="erp-nav-link {% if request.resolver_match.url_name == 'account_list' and request.resolver_match.app_name == 'credits' %}active{% endif %}" href="{% url 'credits:account_list' %}">
                     <i class="bi bi-credit-card-2-front"></i> Credit Accounts
                 </a>
+                <a class="erp-nav-link {% if request.resolver_match.url_name == 'payments' and request.resolver_match.app_name == 'credits' %}active{% endif %}" href="{% url 'credits:payments' %}">
+                    <i class="bi bi-cash-coin"></i> Collect Payments
+                </a>
                 <a class="erp-nav-link" href="{% url 'credits:account_create' %}">
                     <i class="bi bi-plus-circle"></i> Open Credit
                 </a>

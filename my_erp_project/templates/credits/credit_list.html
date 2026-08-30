@@ -10,13 +10,15 @@
     </div>
 </div>
 <form method="get" class="erp-form-group">
+    <label class="erp-form-label">Search</label>
     <div class="erp-search"><i class="bi bi-search"></i><input type="text" name="search" class="erp-form-control" placeholder="Search customer..." value="{{ request.GET.search }}"></div>
-    <label class="erp-form-label"><input type="checkbox" name="show_all" class="erp-form-control" {% if request.GET.show_all %}checked{% endif %}> Show all (incl. zero balance)</label>
+    <label class="erp-form-label" style="display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" name="only_balance" class="erp-form-control" style="width:auto;display:inline-block;" {% if request.GET.only_balance %}checked{% endif %}> Only accounts with balance</label>
     <button type="submit" class="erp-btn erp-btn-outline">Search</button>
 </form>
 <div class="erp-card">
     <div class="erp-card-header"><h6>Credit Accounts</h6></div>
     <div class="erp-card-body">
+        <div class="erp-table-wrap">
         <table class="erp-table">
             <thead>
                 <tr><th>Customer</th><th>Credit Limit</th><th>Outstanding</th><th>Available</th><th>Utilization</th><th>Status</th><th>Actions</th></tr>
@@ -40,6 +42,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

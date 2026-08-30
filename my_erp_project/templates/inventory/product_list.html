@@ -10,14 +10,16 @@
 </div>
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-4">
+        <label class="erp-form-label">Search</label>
         <div class="erp-search"><i class="bi bi-search"></i><input type="text" name="search" class="erp-form-control" placeholder="Search by name, SKU, barcode..." value="{{ request.GET.search }}"></div>
     </div>
     <div class="col-md-3">
+        <label class="erp-form-label">Category</label>
         <select name="category" class="erp-form-select">
             <option value="">All Categories</option>
         </select>
     </div>
-    <div class="col-md-2"><button type="submit" class="erp-btn erp-btn-outline">Search</button></div>
+    <div class="col-md-2"><button type="submit" class="erp-btn erp-btn-outline" style="margin-top:26px;">Search</button></div>
 </form>
 <div class="erp-card">
     <div class="erp-card-body">

@@ -15,7 +15,8 @@
         <div class="erp-card">
             <div class="erp-card-header"><h6>Income Statement</h6></div>
             <div class="erp-card-body">
-                <table class="erp-table">
+                <div class="erp-table-wrap erp-table-narrow">
+                <table class="erp-table erp-table-narrow">
                     <tbody>
                         <tr><th>Revenue</th><td class="text-end">TSh{{ pnl.revenue.total|intcomma }}</td></tr>
                         <tr><td>&nbsp;&nbsp;Tax Collected</td><td class="text-end">TSh{{ pnl.revenue.tax|intcomma }}</td></tr>
@@ -26,6 +27,7 @@
                         <tr><th>Invoices</th><td class="text-end">{{ pnl.invoice_count }}</td></tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     </div>

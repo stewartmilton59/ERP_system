@@ -10,12 +10,13 @@
 </div>
 <form method="get" class="row g-2 mb-3">
     <div class="col-md-3">
+        <label class="erp-form-label">Warehouse</label>
         <select name="warehouse" class="erp-form-select">
             <option value="">All Warehouses</option>
             {% for w in warehouses %}<option value="{{ w.pk }}" {% if request.GET.warehouse == w.pk|slugify %}selected{% endif %}>{{ w }}</option>{% endfor %}
         </select>
     </div>
-    <div class="col-md-2"><button type="submit" class="erp-btn erp-btn-outline">Filter</button></div>
+    <div class="col-md-2"><button type="submit" class="erp-btn erp-btn-outline" style="margin-top:26px;">Filter</button></div>
 </form>
 <div class="erp-card">
     <div class="erp-card-body">

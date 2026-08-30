@@ -7,6 +7,7 @@
 </div>
 <form method="get" class="erp-form-group">
     <div class="erp-form-group">
+        <label class="erp-form-label">Period</label>
         <select name="period" class="erp-form-select">
             <option value="month" {% if request.GET.period == 'month' %}selected{% endif %}>This Month</option>
             <option value="quarter" {% if request.GET.period == 'quarter' %}selected{% endif %}>This Quarter</option>
@@ -17,6 +18,7 @@
 </form>
 <div class="erp-card">
     <div class="erp-card-body">
+        <div class="erp-table-wrap">
         <table class="erp-table">
             <thead>
                 <tr><th>#</th><th>Product</th><th>SKU</th><th>Qty Sold</th><th>Revenue</th><th>COGS</th><th>Margin</th></tr>
@@ -37,6 +39,7 @@
                 {% endfor %}
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 {% endblock %}

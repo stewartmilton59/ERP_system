@@ -172,3 +172,34 @@ class InvoiceItem(BaseModel):
         self.total_price = (self.quantity * self.unit_price) - self.discount
         self.tax_amount = self.total_price * (self.tax_rate / Decimal('100'))
         super().save(*args, **kwargs)
+
+
+class InvoicePayment(BaseModel):
+    """A single payment received against an invoice (cash or credit collection)."""
+    invoice = models.ForeignKey(
+        Invoice, on_delete=models.CASCADE, related_name='payments'
+    )
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    payment_date = models.DateField(db_index=True)
+    payment_mode = models.ForeignKey(
+        PaymentMode, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='invoice_payments'
+    )
+    payment_type = models.CharField(max_length=10, choices=Invoice.PAYMENT_TYPES, default='CASH')
+    reference = models.CharField(max_length=200, blank=True, default='')
+    notes = models.TextField(blank=True, default='')
+    recorded_by = models.ForeignKey(
+        'authentication.User', on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='recorded_payments'
+    )
+
+    class Meta:
+        ordering = ['-payment_date', '-created_at']
+        indexes = [
+            models.Index(fields=['payment_date']),
+            models.Index(fields=['invoice', 'payment_date']),
+        ]
+
+    def __str__(self):
+        return f"Payment {self.amount} for {self.invoice} on {self.payment_date}"
+

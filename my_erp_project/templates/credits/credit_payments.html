@@ -1,0 +1,48 @@
+{% extends "base/base.html" %}
+{% load humanize %}
+{% block title %}Collect Credit Payments - ERP{% endblock %}
+{% block content %}
+<div class="erp-page-header">
+    <h4><i class="bi bi-cash-coin"></i> Collect Credit Payments</h4>
+    <div class="erp-toolbar">
+        <a href="{% url 'credits:account_list' %}" class="erp-btn erp-btn-outline"><i class="bi bi-credit-card-2-front"></i> All Credit Accounts</a>
+    </div>
+</div>
+<div class="erp-card">
+    <div class="erp-card-header"><h6>Outstanding Credit Invoices</h6></div>
+    <div class="erp-card-body">
+        <div class="erp-table-wrap">
+        <table class="erp-table">
+            <thead>
+                <tr><th>Invoice</th><th>Customer</th><th>Status</th><th>Total</th><th>Paid</th><th>Balance Due</th><th>Record Payment</th></tr>
+            </thead>
+            <tbody>
+                {% for inv in invoices %}
+                <tr>
+                    <td><a href="{% url 'sales:invoice_detail' pk=inv.pk %}">INV-{{ inv.invoice_number }}</a></td>
+                    <td>{{ inv.customer }}</td>
+                    <td><span class="erp-badge erp-badge-{% if inv.status == 'OVERDUE' %}danger{% elif inv.status == 'PARTIAL' %}warning{% else %}info{% endif %}">{{ inv.get_status_display }}</span></td>
+                    <td>TSh{{ inv.grand_total|intcomma }}</td>
+                    <td>TSh{{ inv.amount_paid|intcomma }}</td>
+                    <td class="text-danger fw-bold">TSh{{ inv.balance_due|intcomma }}</td>
+                    <td>
+                        <form method="post" action="{% url 'credits:payments' %}" class="d-flex gap-2 flex-wrap">
+                            {% csrf_token %}
+                            <input type="hidden" name="invoice_id" value="{{ inv.pk }}">
+                            <span class="erp-inline-label">Amount</span>
+                            <input type="number" name="amount" class="erp-form-control" step="0.01" min="0.01" max="{{ inv.balance_due }}" placeholder="Amount" required>
+                            <span class="erp-inline-label">Ref / Notes</span>
+                            <input type="text" name="reference" class="erp-form-control" placeholder="Ref/Notes">
+                            <button type="submit" class="erp-btn erp-btn-success erp-btn-sm"><i class="bi bi-check-circle"></i> Pay</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7"><div class="erp-empty"><i class="bi bi-check2-all"></i><p>No outstanding credit invoices. All credit sales are paid.</p></div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

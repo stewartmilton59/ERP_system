@@ -85,7 +85,7 @@ class CreditTransaction(BaseModel):
         return self.transaction_type in ('DEBIT', 'ADJUSTMENT')
 
     def save(self, *args, **kwargs):
-        if not self.pk:
+        if self._state.adding:
             account = self.credit_account
             if self.transaction_type == 'DEBIT':
                 account.outstanding_balance += self.amount
@@ -96,5 +96,5 @@ class CreditTransaction(BaseModel):
             elif self.transaction_type == 'WRITEOFF':
                 account.outstanding_balance -= self.amount
             account.save(update_fields=['outstanding_balance'])
-            self.balance_after = account.outstanding_balance
+        self.balance_after = self.credit_account.outstanding_balance
         super().save(*args, **kwargs)

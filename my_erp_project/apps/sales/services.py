@@ -2,7 +2,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from decimal import Decimal
-from .models import Invoice, InvoiceItem, POSTerminalSession, Customer
+from .models import Invoice, InvoiceItem, POSTerminalSession, Customer, InvoicePayment
 from apps.inventory.services import deduct_stock_for_sale
 from apps.accounting.services import post_journal_entry
 from apps.core.models import AuditLog
@@ -140,19 +140,44 @@ def post_cash_sale(invoice_data, items_data, actor, terminal_session_id=None):
     invoice.status = 'PAID'
     invoice.posted_at = timezone.now()
     invoice.save(update_fields=['subtotal', 'tax_amount', 'grand_total', 'amount_paid', 'status', 'posted_at'])
-    
+
+    # Record the cash payment as received today (credit sales get recorded on collection).
+    if invoice.payment_type != 'CREDIT':
+        InvoicePayment.objects.create(
+            invoice=invoice,
+            amount=invoice.grand_total,
+            payment_date=timezone.now().date(),
+            payment_type=invoice.payment_type,
+            reference=f'PAY-{invoice.invoice_number}',
+            recorded_by=actor,
+        )
+
     # Post accounting journal
     cash_account = apps_account_helper('CASH_ACCOUNT')
     revenue_account = apps_account_helper('REVENUE_ACCOUNT')
     cogs_account = apps_account_helper('COGS_ACCOUNT')
     inventory_account = apps_account_helper('INVENTORY_ACCOUNT')
-    
+    tax_payable_account = apps_account_helper('TAX_PAYABLE_ACCOUNT')
+    discount_account = apps_account_helper('DISCOUNT_ACCOUNT')
+
+    # cash debit = grand_total; revenue credit = subtotal; tax credit = tax;
+    # discount debit = header discount (keeps journal balanced)
     journal_items = [
         {'account_id': cash_account, 'debit': float(invoice.grand_total), 'credit': 0,
          'description': f'Cash received for INV-{invoice.invoice_number}'},
         {'account_id': revenue_account, 'debit': 0, 'credit': float(total_subtotal),
          'description': f'Revenue for INV-{invoice.invoice_number}'},
     ]
+    if invoice.tax_amount > 0 and tax_payable_account:
+        journal_items.append(
+            {'account_id': tax_payable_account, 'debit': 0, 'credit': float(invoice.tax_amount),
+             'description': f'Sales tax for INV-{invoice.invoice_number}'}
+        )
+    if invoice.discount_amount > 0 and discount_account:
+        journal_items.append(
+            {'account_id': discount_account, 'debit': float(invoice.discount_amount), 'credit': 0,
+             'description': f'Sales discount for INV-{invoice.invoice_number}'}
+        )
     if total_cogs > 0:
         journal_items.extend([
             {'account_id': cogs_account, 'debit': float(total_cogs), 'credit': 0,
@@ -181,24 +206,56 @@ def post_cash_sale(invoice_data, items_data, actor, terminal_session_id=None):
     return invoice
 
 
+ACCOUNT_CODE_MAP = {
+    'CASH_ACCOUNT': ('1000', 'ASSET'),
+    'BANK_ACCOUNT': ('1100', 'ASSET'),
+    'INVENTORY_ACCOUNT': ('1200', 'ASSET'),
+    'RECEIVABLE_ACCOUNT': ('1300', 'ASSET'),
+    'PAYABLE_ACCOUNT': ('2000', 'LIABILITY'),
+    'TAX_PAYABLE_ACCOUNT': ('2100', 'LIABILITY'),
+    'EQUITY_ACCOUNT': ('3000', 'EQUITY'),
+    'RETAINED_EARNINGS_ACCOUNT': ('3100', 'EQUITY'),
+    'REVENUE_ACCOUNT': ('4000', 'REVENUE'),
+    'SERVICE_REVENUE_ACCOUNT': ('4100', 'REVENUE'),
+    'INTEREST_INCOME_ACCOUNT': ('4200', 'REVENUE'),
+    'COGS_ACCOUNT': ('5000', 'EXPENSE'),
+    'BAD_DEBT_ACCOUNT': ('5100', 'EXPENSE'),
+    'DISCOUNT_ACCOUNT': ('4000', 'REVENUE'),
+}
+
+
 def apps_account_helper(code):
-    """Lookup account ID by code prefix."""
+    """Resolve a symbolic account constant to an active Account ID."""
     from apps.accounting.models import Account
-    account = Account.objects.filter(code__startswith=code, is_active=True).first()
+    code_prefix, acc_type = ACCOUNT_CODE_MAP.get(code, ('', 'ASSET'))
+    account = None
+    if code_prefix:
+        account = (
+            Account.objects
+            .filter(code__startswith=code_prefix, is_active=True)
+            .order_by('code')
+            .first()
+        )
     if not account:
-        account = Account.objects.filter(account_type='ASSET', is_active=True).first()
+        account = (
+            Account.objects
+            .filter(account_type=acc_type, is_active=True)
+            .order_by('code')
+            .first()
+        )
     return account.pk if account else None
 
 
 @transaction.atomic
+@transaction.atomic
 def post_credit_sale(invoice_data, items_data, actor):
     """Post a credit sale with credit limit validation."""
     from apps.credits.services import validate_credit_limit, post_credit_transaction
-    
+
     customer_id = invoice_data.get('customer_id')
     if not customer_id:
         raise ValidationError('Credit sale requires a customer.')
-    
+
     invoice = post_cash_sale(
         invoice_data={**invoice_data, 'payment_type': 'CREDIT'},
         items_data=items_data,
@@ -245,6 +302,32 @@ def record_payment(invoice_id, amount, payment_mode_id, actor, notes=''):
     else:
         invoice.status = 'PARTIAL'
     invoice.save(update_fields=['amount_paid', 'status'])
+
+    InvoicePayment.objects.create(
+        invoice=invoice,
+        amount=amount,
+        payment_date=timezone.now().date(),
+        payment_type='CREDIT',
+        payment_mode_id=payment_mode_id,
+        reference=f'PAY-{invoice.invoice_number}',
+        notes=notes,
+        recorded_by=actor,
+    )
+
+    # Record credit-transaction history (reduces outstanding balance).
+    # The cash/receivable journal is already posted below; we do NOT call
+    # post_credit_transaction() here to avoid doubling the journal entry.
+    if invoice.payment_type == 'CREDIT' and hasattr(invoice.customer, 'credit_account'):
+        from apps.credits.models import CreditTransaction
+        CreditTransaction.objects.create(
+            credit_account=invoice.customer.credit_account,
+            transaction_type='CREDIT',
+            amount=amount,
+            reference=f'PAY-{invoice.invoice_number}',
+            description=f'Payment received for {invoice.invoice_number}' + (f' - {notes}' if notes else ''),
+            related_invoice=invoice,
+            posted_by=actor,
+        )
     
     cash_account = apps_account_helper('CASH_ACCOUNT')
     receivable_account = apps_account_helper('RECEIVABLE_ACCOUNT')

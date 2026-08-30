@@ -28,8 +28,11 @@
                         <input type="date" name="date_to" class="erp-form-control">
                     </div>
                     <div class="erp-form-group" id="customerIdField" style="display:none">
-                        <label class="erp-form-label">Customer ID</label>
-                        <input type="number" name="customer_id" class="erp-form-control">
+                        <label class="erp-form-label">Customer</label>
+                        <select name="customer_id" class="erp-form-select">
+                            <option value="">Select Customer</option>
+                            {% for c in customers %}<option value="{{ c.pk }}">{{ c }}</option>{% endfor %}
+                        </select>
                     </div>
                     <button type="submit" class="erp-btn erp-btn-primary">Generate Report</button>
                 </form>

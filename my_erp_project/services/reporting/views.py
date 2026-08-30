@@ -9,6 +9,12 @@ class GenerateReportView(ERPLoginRequiredMixin, RoleRequiredMixin, TemplateView)
     template_name = 'reports/generate_report.html'
     required_roles = ['ADMIN', 'MANAGER', 'ACCOUNTANT']
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        from apps.sales.models import Customer
+        context['customers'] = Customer.objects.filter(is_active=True).order_by('first_name', 'last_name')
+        return context
+
     def post(self, request, *args, **kwargs):
         report_type = request.POST.get('report_type')
         date_from = request.POST.get('date_from')
@@ -45,6 +51,9 @@ class GenerateReportView(ERPLoginRequiredMixin, RoleRequiredMixin, TemplateView)
 
         elif report_type == 'customer_statement':
             customer_id = request.POST.get('customer_id')
+            if not customer_id:
+                messages.error(request, 'Please select a customer for the statement.')
+                return redirect('reporting:generate_report')
             from apps.sales.models import Invoice
             from apps.credits.models import CreditTransaction
             from apps.analytics.models import ReportCache

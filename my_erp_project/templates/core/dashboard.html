@@ -44,6 +44,84 @@
 <div class="erp-two-col">
     <div class="erp-card">
         <div class="erp-card-header">
+            <h6><i class="bi bi-building" style="color:var(--erp-primary);"></i> Warehouse Sales (This Month)</h6>
+        </div>
+        <div class="erp-card-body" style="padding:0;">
+            <div class="erp-table-wrap">
+            <table class="erp-table">
+                <thead>
+                    <tr><th>Warehouse</th><th class="text-end">Sales (TSh)</th><th class="text-end">Invoices</th></tr>
+                </thead>
+                <tbody>
+                    {% for w in warehouse_sales %}
+                    <tr>
+                        <td>{{ w.name }}</td>
+                        <td class="text-end">{{ w.total|intcomma }}</td>
+                        <td class="text-end">{{ w.count }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3"><div class="erp-empty"><p>No warehouses configured.</p></div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="erp-card">
+        <div class="erp-card-header">
+            <h6><i class="bi bi-card-checklist" style="color:var(--erp-warning);"></i> Credits</h6>
+        </div>
+        <div class="erp-card-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+                <div>
+                    <div class="stat-label">Active Accounts</div>
+                    <div class="stat-value">{{ credit_account_count }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Available Credit</div>
+                    <div class="stat-value">TSh {{ credit_total_available|intcomma }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Outstanding</div>
+                    <div class="stat-value">TSh {{ credit_total_outstanding|intcomma }}</div>
+                </div>
+                <div>
+                    <div class="stat-label">Total Limit</div>
+                    <div class="stat-value">TSh {{ credit_total_limit|intcomma }}</div>
+                </div>
+            </div>
+            <div style="font-size:.85rem;font-weight:600;margin-bottom:6px;">Credit History</div>
+            {% for txn in recent_credit_transactions %}
+            <div class="erp-activity-item">
+                <div class="activity-dot {% if txn.transaction_type == 'DEBIT' %}danger{% elif txn.transaction_type == 'CREDIT' %}success{% else %}warning{% endif %}"></div>
+                <div>
+                    <div class="activity-text">
+                        <strong>{{ txn.credit_account.customer.full_name }}</strong>
+                        {% if txn.transaction_type == 'DEBIT' %}
+                        <span class="erp-badge erp-badge-danger">Debit TSh {{ txn.amount|intcomma }}</span>
+                        {% elif txn.transaction_type == 'CREDIT' %}
+                        <span class="erp-badge erp-badge-success">Credit TSh {{ txn.amount|intcomma }}</span>
+                        {% elif txn.transaction_type == 'WRITEOFF' %}
+                        <span class="erp-badge erp-badge-warning">Write-Off TSh {{ txn.amount|intcomma }}</span>
+                        {% else %}
+                        <span class="erp-badge erp-badge-warning">Adjustment TSh {{ txn.amount|intcomma }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="activity-meta">{{ txn.description|truncatechars:60 }}</div>
+                    <div class="activity-meta">{{ txn.created_at|date:"M d, Y" }} &middot; Bal TSh {{ txn.balance_after|intcomma }}</div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="erp-empty"><p>No credit history yet.</p></div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="erp-two-col">
+    <div class="erp-card">
+        <div class="erp-card-header">
             <h6><i class="bi bi-lightning-charge" style="color:var(--erp-warning);"></i> Quick Actions</h6>
         </div>
         <div class="erp-card-body" style="display:grid;gap:10px;">

@@ -15,9 +15,9 @@
                     {% for p in low_stock_products %}
                     <tr>
                         <td><code>{{ p.sku }}</code></td><td>{{ p.name }}</td>
-                        <td><span class="erp-badge erp-badge-danger fw-bold">{{ p.total_stock|default:0 }}</span></td>
+                        <td><span class="erp-badge erp-badge-danger fw-bold">{{ p.stock_qty|default:0|floatformat:0 }}</span></td>
                         <td>{{ p.reorder_threshold }}</td>
-                        <td><span class="erp-badge erp-badge-danger">{{ p.reorder_threshold|add:p.total_stock|default:0 }}</span></td>
+                        <td><span class="erp-badge erp-badge-danger">{{ p.reorder_threshold|add:p.stock_qty|default:0 }}</span></td>
                     </tr>
                     {% empty %}
                     <tr><td colspan="5"><div class="erp-alert erp-alert-success"><p>All products are above reorder threshold.</p></div></td></tr>
