@@ -1,6 +1,6 @@
 from .base import *  # noqa: F401,F403
 
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ["*"]
 
@@ -43,19 +43,14 @@ ALLOWED_HOSTS = ["*"]
 # }
 
 # ---- OPTION C : MySQL (CURRENTLY LIVE - do not edit/remove) -----------------
-# Database credentials come from environment variables so the same code runs
-# both locally and on PythonAnywhere. Local dev defaults are provided below;
-# on PythonAnywhere set DB_* env vars in the Web tab (see production.py too).
-import os  # noqa: E402
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.mysql",
-        "NAME": os.environ.get("DB_NAME", "ERP"),
-        "USER": os.environ.get("DB_USER", "ERP"),
-        "PASSWORD": os.environ.get("DB_PASSWORD", "erp"),
-        "HOST": os.environ.get("DB_HOST", "localhost"),
-        "PORT": os.environ.get("DB_PORT", "3306"),
+        "NAME": "ERP",
+        "USER": "ERP",
+        "PASSWORD": "erp",
+        "HOST": "localhost",
+        "PORT": "3306",
         "OPTIONS": {
             "charset": "utf8mb4",
             "init_command": "SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci",
